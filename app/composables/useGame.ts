@@ -42,7 +42,7 @@ export function useGame() {
       if (state.game !== game) return
 
       state.playedMovieIds = [...state.playedMovieIds, movie.id].slice(-MAX_PLAYED_MOVIES)
-      state.round = { movie, isMovieChanged: round !== null, startedAt: null }
+      state.round = { movie, isMovieChanged: round !== null, startedAt: null, elapsedMs: null }
       state.step = 'movie'
     }
     catch {
@@ -62,5 +62,53 @@ export function useGame() {
     movieError.value = ''
   }
 
-  return { state, nextTurn, isMovieLoading, movieError, start, quit, drawMovie, startTimer }
+  function finishRound(found: boolean, finder: number | null, elapsedMs: number) {
+    const { game } = state
+    if (!game || !nextTurn.value || nextTurn.value.phase === 'finished') return
+    game.results.push({ participant: nextTurn.value.participant, found, finder, elapsedMs })
+    state.round = null
+    state.step = 'turn'
+  }
+
+  /** Stops the timer: movie found, given up, or out of time. */
+  function stopTimer(found: boolean) {
+    const { game, round } = state
+    if (!game || !round?.startedAt || state.step !== 'playing') return
+
+    const durationMs = game.settings.durationSeconds * 1000
+    const elapsedMs = Math.min(Math.max(Date.now() - round.startedAt, 0), durationMs)
+
+    // Finding a movie earns nothing during a tie-break, so there is no need to ask who did.
+    if (found && game.settings.mode === 'players' && nextTurn.value?.phase === 'regular') {
+      round.elapsedMs = elapsedMs
+      state.step = 'finder'
+      return
+    }
+    finishRound(found, null, elapsedMs)
+  }
+
+  function chooseFinder(finder: number) {
+    if (state.step === 'finder' && state.round?.elapsedMs != null) finishRound(true, finder, state.round.elapsedMs)
+  }
+
+  /** Back to the timer, which never stopped, when nobody found the movie after all. */
+  function resumeTimer() {
+    if (!state.round || state.step !== 'finder') return
+    state.round.elapsedMs = null
+    state.step = 'playing'
+  }
+
+  return {
+    state,
+    nextTurn,
+    isMovieLoading,
+    movieError,
+    start,
+    quit,
+    drawMovie,
+    startTimer,
+    stopTimer,
+    chooseFinder,
+    resumeTimer,
+  }
 }

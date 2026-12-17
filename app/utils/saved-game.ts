@@ -11,9 +11,11 @@ export interface Round {
   /** The movie can be changed once, before the start. */
   isMovieChanged: boolean
   startedAt: number | null
+  /** Time taken, known once the movie is found, while asking who found it. */
+  elapsedMs: number | null
 }
 
-export type GameStep = 'turn' | 'movie' | 'playing'
+export type GameStep = 'turn' | 'movie' | 'playing' | 'finder'
 
 export interface SavedState {
   /** Settings of the last game, to prepare the next one. */

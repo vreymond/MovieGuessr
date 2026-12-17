@@ -1,11 +1,17 @@
 <script setup lang="ts">
 const { startedAt, durationMs } = defineProps<{ startedAt: number, durationMs: number }>()
+const emit = defineEmits<{ end: [] }>()
 
 const LAST_SECONDS = 10
 
 const remainingMs = useCountdown(startedAt, durationMs)
 const remainingSeconds = computed(() => Math.ceil(remainingMs.value / 1000))
 const isEnding = computed(() => remainingSeconds.value <= LAST_SECONDS)
+
+// Also ends the round at once when the time ran out while the page was closed.
+onMounted(() => {
+  watch(remainingMs, remaining => remaining === 0 && emit('end'), { immediate: true })
+})
 </script>
 
 <template>
