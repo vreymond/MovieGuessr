@@ -53,9 +53,19 @@ export default defineNuxtConfig({
         { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
       ],
     },
-    workbox: {
-      // Pages are rendered on demand, so none can be served from the cache.
+    generateSW: {
+      globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+      // Pages and API responses always come from the network.
+      // Without a connection, page loads show a static message instead.
       navigateFallback: null,
+      runtimeCaching: [
+        {
+          urlPattern: ({ request }) => request.mode === 'navigate',
+          handler: 'NetworkOnly',
+          // public/offline/index.html, under the address used by the PWA module.
+          options: { precacheFallback: { fallbackURL: '/offline' } },
+        },
+      ],
     },
   },
 })
