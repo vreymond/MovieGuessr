@@ -17,3 +17,4 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `GET /api/movies/random` endpoint, which returns a random well-known movie from TMDB.
 - Home page in French: random movie with its poster and details, and a button to load another one.
 - TMDB logo and attribution notice.
+- Installable progressive web app, with placeholder icons and an offline message.
