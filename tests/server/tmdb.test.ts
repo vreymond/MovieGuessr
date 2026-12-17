@@ -110,6 +110,7 @@ describe('errors', () => {
 
   it.each([
     [401, 'unauthorized'],
+    [404, 'no-result'],
     [429, 'rate-limited'],
     [500, 'unavailable'],
   ])('maps status %i to %s', async (status, code) => {
