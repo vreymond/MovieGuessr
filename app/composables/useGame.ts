@@ -67,6 +67,11 @@ export function useGame() {
     const { game } = state
     if (!game || !nextTurn.value || nextTurn.value.phase === 'finished') return
     game.results.push({ participant: nextTurn.value.participant, found, finder, elapsedMs })
+    state.step = 'result'
+  }
+
+  function endTurn() {
+    if (state.step !== 'result') return
     state.round = null
     state.step = 'turn'
   }
@@ -111,5 +116,6 @@ export function useGame() {
     stopTimer,
     chooseFinder,
     resumeTimer,
+    endTurn,
   }
 }

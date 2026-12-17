@@ -15,14 +15,14 @@ export interface Round {
   elapsedMs: number | null
 }
 
-export type GameStep = 'turn' | 'movie' | 'playing' | 'finder'
+export type GameStep = 'turn' | 'movie' | 'playing' | 'finder' | 'result'
 
 export interface SavedState {
   /** Settings of the last game, to prepare the next one. */
   lastSettings: GameSettings | null
   game: Game | null
   step: GameStep
-  /** Set from the choice of the movie to the end of the turn. */
+  /** Set from the choice of the movie to the display of the result. */
   round: Round | null
   /** Movies already shown, most recent last. Kept from one game to the next. */
   playedMovieIds: number[]
