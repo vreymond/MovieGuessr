@@ -29,7 +29,7 @@ export function useGame() {
   /** Shows the movie of the turn, or replaces it once. */
   async function drawMovie() {
     const { game, round } = state
-    if (!game || isMovieLoading.value || round?.isMovieChanged) return
+    if (!game || isMovieLoading.value || round?.isMovieChanged || round?.startedAt) return
 
     isMovieLoading.value = true
     movieError.value = ''
@@ -42,7 +42,7 @@ export function useGame() {
       if (state.game !== game) return
 
       state.playedMovieIds = [...state.playedMovieIds, movie.id].slice(-MAX_PLAYED_MOVIES)
-      state.round = { movie, isMovieChanged: round !== null }
+      state.round = { movie, isMovieChanged: round !== null, startedAt: null }
       state.step = 'movie'
     }
     catch {
@@ -55,5 +55,12 @@ export function useGame() {
     }
   }
 
-  return { state, nextTurn, isMovieLoading, movieError, start, quit, drawMovie }
+  function startTimer() {
+    if (!state.round || state.step !== 'movie' || isMovieLoading.value) return
+    state.round.startedAt = Date.now()
+    state.step = 'playing'
+    movieError.value = ''
+  }
+
+  return { state, nextTurn, isMovieLoading, movieError, start, quit, drawMovie, startTimer }
 }

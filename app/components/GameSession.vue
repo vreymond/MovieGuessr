@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { state, nextTurn, isMovieLoading, movieError, start, quit, drawMovie } = useGame()
+const { state, nextTurn, isMovieLoading, movieError, start, quit, drawMovie, startTimer } = useGame()
 
 function confirmQuit() {
   if (window.confirm('Quitter la partie ? Les scores seront perdus.')) quit()
@@ -17,9 +17,15 @@ watch(() => state.step, async () => {
 <template>
   <GameSetup v-if="!state.game" :initial="state.lastSettings" @start="start" />
   <div v-else ref="screen" tabindex="-1" class="mx-auto flex w-full max-w-md flex-1 flex-col outline-none">
-    <template v-if="state.step === 'movie' && state.round">
+    <template v-if="state.round && state.step !== 'turn'">
       <RoundMovie :movie="state.round.movie" class="flex-1" />
-      <RoundActions>
+      <RoundActions v-if="state.step === 'playing' && state.round.startedAt">
+        <RoundTimer :started-at="state.round.startedAt" :duration-ms="state.game.settings.durationSeconds * 1000" />
+      </RoundActions>
+      <RoundActions v-else>
+        <button type="button" class="button-primary" :aria-disabled="isMovieLoading" @click="startTimer">
+          Lancer le chrono
+        </button>
         <button
           v-if="!state.round.isMovieChanged"
           type="button"

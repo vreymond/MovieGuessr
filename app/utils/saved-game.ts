@@ -10,9 +10,10 @@ export interface Round {
   movie: Movie
   /** The movie can be changed once, before the start. */
   isMovieChanged: boolean
+  startedAt: number | null
 }
 
-export type GameStep = 'turn' | 'movie'
+export type GameStep = 'turn' | 'movie' | 'playing'
 
 export interface SavedState {
   /** Settings of the last game, to prepare the next one. */
