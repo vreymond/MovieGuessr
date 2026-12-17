@@ -1,7 +1,9 @@
 import tailwindcss from '@tailwindcss/vite'
 
+const description = 'Un film au hasard à faire deviner à vos amis, par le mime ou autrement.'
+
 export default defineNuxtConfig({
-  modules: ['@nuxt/eslint'],
+  modules: ['@nuxt/eslint', '@vite-pwa/nuxt'],
   compatibilityDate: '2026-12-17',
   devtools: { enabled: false },
   telemetry: false,
@@ -9,7 +11,12 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: { lang: 'fr' },
       title: 'MovieGuessr',
+      meta: [
+        { name: 'description', content: description },
+        { name: 'theme-color', content: '#f8eed6' },
+      ],
       link: [
+        { rel: 'manifest', href: '/manifest.webmanifest' },
         { rel: 'icon', type: 'image/svg+xml', href: '/icon.svg' },
         { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
@@ -27,5 +34,28 @@ export default defineNuxtConfig({
   },
   vite: {
     plugins: [tailwindcss()],
+  },
+  pwa: {
+    registerType: 'autoUpdate',
+    manifest: {
+      id: '/',
+      name: 'MovieGuessr',
+      short_name: 'MovieGuessr',
+      description,
+      lang: 'fr',
+      start_url: '/',
+      display: 'standalone',
+      theme_color: '#f8eed6',
+      background_color: '#3a0d18',
+      icons: [
+        { src: '/icon-192.png', sizes: '192x192', type: 'image/png' },
+        { src: '/icon-512.png', sizes: '512x512', type: 'image/png' },
+        { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ],
+    },
+    workbox: {
+      // Pages are rendered on demand, so none can be served from the cache.
+      navigateFallback: null,
+    },
   },
 })
