@@ -16,10 +16,13 @@ Development happens on the `develop` branch, which must always work. The `main` 
 4. Record notable changes under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
 5. Open a pull request to `develop`. Merge commits are preferred, so that every commit stays in the history.
 
-Run the tests before submitting:
+Run the checks before submitting:
 
 ```sh
+npm run lint
+npm run typecheck
 npm test
+npm run build
 ```
 
 ## Types
