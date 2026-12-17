@@ -1,5 +1,89 @@
+<script setup lang="ts">
+import type { GameMode, GameSettings } from '#shared/game/game'
+
+const emit = defineEmits<{ start: [settings: GameSettings] }>()
+
+const mode = ref<GameMode>('teams')
+const namesByMode = reactive<Record<GameMode, string[]>>({
+  teams: ['Équipe 1', 'Équipe 2'],
+  players: ['', '', ''],
+})
+const error = ref('')
+
+const options = computed(() => GAME_MODES[mode.value])
+const names = computed(() => namesByMode[mode.value])
+const modeOptions = Object.entries(GAME_MODES).map(([value, { label, description }]) =>
+  ({ value: value as GameMode, label, description }))
+
+function addName() {
+  names.value.push(mode.value === 'teams' ? `Équipe ${names.value.length + 1}` : '')
+}
+
+function submit() {
+  const cleanNames = names.value.map(name => name.trim())
+  if (cleanNames.includes('')) {
+    error.value = 'Donnez un nom à tout le monde.'
+    return
+  }
+  if (new Set(cleanNames.map(name => name.toLocaleLowerCase('fr'))).size < cleanNames.length) {
+    error.value = 'Chaque nom doit être différent.'
+    return
+  }
+  error.value = ''
+  emit('start', { mode: mode.value, names: cleanNames, level: 'easy', durationSeconds: 90, turnsEach: 5 })
+}
+
+watch(mode, () => {
+  error.value = ''
+})
+</script>
+
 <template>
-  <h2 class="font-display text-3xl">
-    Nouvelle partie
-  </h2>
+  <form class="mx-auto flex w-full max-w-2xl flex-col gap-8" novalidate @submit.prevent="submit">
+    <h2 class="font-display text-4xl">
+      Nouvelle partie
+    </h2>
+
+    <OptionGroup v-model="mode" legend="Mode de jeu" :options="modeOptions" class="[--option-width:16rem]" />
+
+    <fieldset>
+      <legend class="mb-3 font-display text-2xl">
+        {{ mode === 'teams' ? 'Équipes' : 'Joueurs' }}
+      </legend>
+      <ul class="flex flex-col gap-2">
+        <li v-for="(_, index) in names" :key="`${mode}-${index}`" class="flex gap-2">
+          <input
+            v-model="names[index]"
+            type="text"
+            autocomplete="off"
+            :aria-label="`${options.nameLabel} ${index + 1}`"
+            :placeholder="`${options.nameLabel} ${index + 1}`"
+            :maxlength="MAX_NAME_LENGTH"
+            class="min-w-0 flex-1 rounded-sm bg-cream px-4 py-3 text-ink placeholder:text-ink/60"
+          >
+          <button
+            v-if="names.length > options.minNames"
+            type="button"
+            class="button-secondary px-4"
+            :aria-label="`Retirer ${names[index] || `${options.nameLabel} ${index + 1}`}`"
+            @click="names.splice(index, 1)"
+          >
+            Retirer
+          </button>
+        </li>
+      </ul>
+      <button v-if="names.length < options.maxNames" type="button" class="button-secondary mt-3" @click="addName">
+        {{ mode === 'teams' ? 'Ajouter une équipe' : 'Ajouter un joueur' }}
+      </button>
+    </fieldset>
+
+    <div>
+      <p v-if="error" role="alert" class="mb-3 font-bold text-bulb">
+        {{ error }}
+      </p>
+      <button type="submit" class="button-primary w-full">
+        Commencer
+      </button>
+    </div>
+  </form>
 </template>
