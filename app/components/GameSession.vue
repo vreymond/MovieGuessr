@@ -29,7 +29,7 @@ function confirmQuit() {
 
 // Each step replaces the screen: go back to the top, and tell screen readers.
 const screen = useTemplateRef('screen')
-watch([() => state.step, isCorrecting], async () => {
+watch([() => state.game, () => state.step, isCorrecting], async () => {
   await nextTick()
   window.scrollTo(0, 0)
   screen.value?.focus({ preventScroll: true })
@@ -119,13 +119,19 @@ watch([() => state.step, isCorrecting], async () => {
         <button type="button" class="button-primary" :aria-disabled="isMovieLoading" @click="drawMovie">
           {{ isMovieLoading ? 'Chargement…' : 'Voir le film' }}
         </button>
+        <button type="button" class="button-secondary" @click="confirmQuit">
+          Quitter la partie
+        </button>
       </template>
-      <h2 v-else class="text-center font-display text-4xl">
-        La partie est terminée
-      </h2>
-      <button type="button" class="button-secondary" @click="confirmQuit">
-        Quitter la partie
-      </button>
+      <template v-else>
+        <FinalRanking :game="state.game" />
+        <button type="button" class="button-primary" @click="start(state.game.settings)">
+          Rejouer
+        </button>
+        <button type="button" class="button-secondary" @click="quit">
+          Changer les réglages
+        </button>
+      </template>
     </div>
   </div>
 </template>
