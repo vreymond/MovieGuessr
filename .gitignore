@@ -1,0 +1,26 @@
+# Operating system and editors
+.DS_Store
+Thumbs.db
+*.swp
+.idea/
+.vscode/
+
+# Logs and temporary files
+*.log
+/tmp/
+
+# Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Node.js and TypeScript
+node_modules/
+/dist/
+/coverage/
+*.tsbuildinfo
+*.tgz
+
+# Environment variables: only the sample is public
+!.env.sample
