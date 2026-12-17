@@ -70,6 +70,12 @@ export function useGame() {
     state.step = 'result'
   }
 
+  /** Changes who found the last movie. The time stays the one measured when the timer stopped. */
+  function correctResult(found: boolean, finder: number | null) {
+    const result = state.game?.results.at(-1)
+    if (result && state.step === 'result') Object.assign(result, { found, finder })
+  }
+
   function endTurn() {
     if (state.step !== 'result') return
     state.round = null
@@ -116,6 +122,7 @@ export function useGame() {
     stopTimer,
     chooseFinder,
     resumeTimer,
+    correctResult,
     endTurn,
   }
 }

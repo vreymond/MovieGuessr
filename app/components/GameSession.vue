@@ -11,10 +11,17 @@ const {
   stopTimer,
   chooseFinder,
   resumeTimer,
+  correctResult,
   endTurn,
 } = useGame()
 
 const lastResult = computed(() => state.game?.results.at(-1))
+const isCorrecting = ref(false)
+
+function applyCorrection(found: boolean, finder: number | null) {
+  correctResult(found, finder)
+  isCorrecting.value = false
+}
 
 function confirmQuit() {
   if (window.confirm('Quitter la partie ? Les scores seront perdus.')) quit()
@@ -22,7 +29,7 @@ function confirmQuit() {
 
 // Each step replaces the screen: go back to the top, and tell screen readers.
 const screen = useTemplateRef('screen')
-watch(() => state.step, async () => {
+watch([() => state.step, isCorrecting], async () => {
   await nextTick()
   window.scrollTo(0, 0)
   screen.value?.focus({ preventScroll: true })
@@ -46,10 +53,21 @@ watch(() => state.step, async () => {
     </section>
 
     <div v-else-if="state.step === 'result' && state.round && lastResult" class="flex flex-1 flex-col justify-center gap-6">
-      <RoundResult :game="state.game" :result="lastResult" :movie-title="state.round.movie.title" />
-      <button type="button" class="button-primary" @click="endTurn">
-        {{ nextTurn?.phase === 'finished' ? 'Voir le classement' : 'Manche suivante' }}
-      </button>
+      <template v-if="isCorrecting">
+        <ResultCorrection :game="state.game" :result="lastResult" @correct="applyCorrection" />
+        <button type="button" class="cursor-pointer py-3 text-rose underline hover:text-cream" @click="isCorrecting = false">
+          Annuler
+        </button>
+      </template>
+      <template v-else>
+        <RoundResult :game="state.game" :result="lastResult" :movie-title="state.round.movie.title" />
+        <button type="button" class="button-primary" @click="endTurn">
+          {{ nextTurn?.phase === 'finished' ? 'Voir le classement' : 'Manche suivante' }}
+        </button>
+        <button type="button" class="button-secondary" @click="isCorrecting = true">
+          Corriger le résultat
+        </button>
+      </template>
     </div>
 
     <template v-else-if="state.round && state.step !== 'turn'">
