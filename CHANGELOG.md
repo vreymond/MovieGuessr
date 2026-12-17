@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Lists of 2,080 well-known movies, sorted by how hard they are to mime.
+
 ## [0.1.0] - 2026-12-17
 
 ### Added
