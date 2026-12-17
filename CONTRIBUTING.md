@@ -8,18 +8,21 @@ Contributions are welcome.
 
 ## Workflow
 
-This project follows [GitHub Flow](https://docs.github.com/en/get-started/using-github/github-flow). The `main` branch is stable and must always work.
+Development happens on the `develop` branch, which must always work. The `main` branch only receives version bumps, merged from `develop`.
 
-1. Create a branch from the latest `main`, dedicated to a single objective.
+1. Create a branch from the latest `develop`, dedicated to a single objective.
 2. Keep the change focused and follow the conventions already used in the code. `.editorconfig` defines the formatting basics.
 3. Add or update tests when behavior changes.
 4. Record notable changes under `[Unreleased]` in [CHANGELOG.md](CHANGELOG.md).
-5. Open a pull request. Squash and Merge is preferred.
+5. Open a pull request to `develop`. Merge commits are preferred, so that every commit stays in the history.
 
-Run the tests before submitting:
+Run the checks before submitting:
 
 ```sh
+npm run lint
+npm run typecheck
 npm test
+npm run build
 ```
 
 ## Types
@@ -62,7 +65,7 @@ feat(config)!: redesign configuration format
 
 ## Pull requests
 
-The title uses the commit format, because it becomes the squash commit title. Keep each pull request small, and use the relevant sections in its description:
+The title uses the commit format. Keep each pull request small, and use the relevant sections in its description:
 
 - **Summary:** the purpose of the change.
 - **Changes:** the main modifications.

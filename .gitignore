@@ -18,6 +18,9 @@ Thumbs.db
 # Node.js and TypeScript
 node_modules/
 /dist/
+/.nuxt/
+/.output/
+/.data/
 /coverage/
 *.tsbuildinfo
 *.tgz
@@ -27,3 +30,4 @@ node_modules/
 
 # Local development notes
 /CLAUDE.md
+/PLAN.md

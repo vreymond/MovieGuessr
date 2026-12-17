@@ -9,21 +9,32 @@ The authoritative version number is defined in `package.json`.
 
 ## Getting started
 
-Set up the project with TypeScript:
+The application uses [Nuxt 4](https://nuxt.com), Vue 3, TypeScript, and Tailwind CSS. It requires Node.js 24.15 or later (24.x), or 26 and later.
+
+Install the dependencies:
 
 ```sh
 npm install
 ```
 
-Run it:
+Start the development server, then open <http://localhost:3000>:
 
 ```sh
-npm run build && npm start
+npm run dev
 ```
 
-Run the tests:
+Build for production and preview the result:
 
 ```sh
+npm run build
+npm run preview
+```
+
+## Checks
+
+```sh
+npm run lint
+npm run typecheck
 npm test
 ```
 

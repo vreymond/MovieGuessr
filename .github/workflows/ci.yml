@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ["main"]
+    branches: ["main", "develop"]
   pull_request:
 
 permissions:
@@ -24,9 +24,9 @@ jobs:
         with:
           node-version: 24
       - name: Install
-        run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
+        run: npm ci
       - name: Lint
-        run: npm run lint --if-present
+        run: npm run lint
       - name: Types
         run: npm run typecheck
       - name: Test
