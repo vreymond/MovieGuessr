@@ -1,5 +1,6 @@
 <template>
-  <main class="grid min-h-dvh place-items-center">
-    <h1 class="text-4xl font-bold">MovieGuessr</h1>
-  </main>
+  <div class="flex min-h-dvh flex-col">
+    <SiteHeader />
+    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 md:py-10" />
+  </div>
 </template>

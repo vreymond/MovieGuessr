@@ -1,1 +1,43 @@
 @import "tailwindcss";
+@import "@fontsource/anton/latin.css";
+@import "@fontsource/anton/latin-ext.css";
+
+@theme {
+  --font-display: "Anton", "Arial Narrow", sans-serif;
+
+  --color-velvet: #3a0d18;
+  --color-velvet-deep: #26070f;
+  --color-velvet-light: #5a1a29;
+  --color-cream: #f8eed6;
+  --color-rose: #dfb9b4;
+  --color-bulb: #ffc24b;
+  --color-ink: #1d1512;
+  --color-signal: #b3202c;
+}
+
+@layer base {
+  html {
+    background-color: var(--color-velvet);
+    color: var(--color-cream);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-bulb);
+    outline-offset: 3px;
+  }
+}
+
+/* Cinema marquee: a lit letter board with its rails, above a row of bulbs. */
+@utility marquee-board {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-cream) 0 1.5rem,
+    #dccfae 1.5rem calc(1.5rem + 2px)
+  );
+}
+
+@utility marquee-bulbs {
+  height: 1rem;
+  background: radial-gradient(circle, var(--color-bulb) 0 3px, transparent 4px) center / 1.25rem 1rem repeat-x
+    var(--color-velvet-deep);
+}
