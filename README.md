@@ -3,7 +3,7 @@
 A progressive web app party game where players make others guess a randomly picked movie through mime, quotes, and more.
 
 - **Author:** Valentin Reymond
-- **Version:** 0.1.0
+- **Version:** 0.2.0
 
 The authoritative version number is defined in `package.json`.
 
@@ -38,6 +38,20 @@ npm run typecheck
 npm test
 ```
 
+## Playing
+
+- **Quick play:** a random movie, without timer or score.
+- **Game:** one phone, held by the person who mimes. The app manages turns, time, and points.
+
+| Mode | Participants | Who scores |
+| --- | --- | --- |
+| Teams | 2 to 6 teams | The team of the person who mimes |
+| Individual players | 3 to 12 players | The person who mimes and the one who finds, equally |
+
+A movie found at once is worth 100, 200, 300, or 400 points, depending on the level. The value drops to half at the end of the time. A movie not found is worth nothing.
+
+The game is saved in the browser and deleted after 30 days without playing.
+
 ## Configuration
 
 Movie data comes from [TMDB](https://www.themoviedb.org), which requires a free account.
@@ -58,10 +72,16 @@ An Internet connection is needed to get movies. Without one, the application sho
 
 `GET /api/movies/random` returns a random well-known movie in French: at least 1,000 votes, an average of 6/10 or more, a poster, and no adult content. The response type is `Movie`, in `shared/types/movie.ts`.
 
+Optional parameters:
+
+- `level`: `easy`, `medium`, `hard`, or `very-hard`. Picks from the list of that level instead. See [docs/movie-levels.md](docs/movie-levels.md).
+- `exclude`: with `level`, comma-separated TMDB ids to skip.
+
 | Status | Meaning |
 | --- | --- |
 | 200 | Movie found |
-| 404 | No movie matches the criteria |
+| 400 | Unknown level |
+| 404 | No movie matches the criteria, or every movie of the level is excluded |
 | 500 | Missing or refused TMDB token |
 | 502 | TMDB unreachable, or unexpected response |
 | 503 | TMDB rate limit reached |

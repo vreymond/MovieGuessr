@@ -25,7 +25,8 @@ export class TmdbError extends Error {
 
 export interface MovieCandidate {
   id: number
-  posterPath: string
+  /** Used when the movie details have no poster. */
+  posterPath?: string
 }
 
 export interface MoviePage {
@@ -76,6 +77,9 @@ function parseMovie(body: Json, candidate: MovieCandidate): Movie {
   const credits = isObject(body.credits) ? body.credits : {}
   const year = isText(body.release_date) ? Number.parseInt(body.release_date, 10) : Number.NaN
   const posterPath = isText(body.poster_path) ? body.poster_path : candidate.posterPath
+  if (!posterPath) {
+    throw new TmdbError('invalid-response', 'Movie without poster')
+  }
 
   return {
     id: candidate.id,
@@ -96,6 +100,9 @@ function parseMovie(body: Json, candidate: MovieCandidate): Movie {
 function errorFromStatus(status: number): TmdbError {
   if (status === 401 || status === 403) {
     return new TmdbError('unauthorized', `TMDB refused the access token (${status})`)
+  }
+  if (status === 404) {
+    return new TmdbError('no-result', 'TMDB does not know this resource')
   }
   if (status === 429) {
     return new TmdbError('rate-limited', 'TMDB rate limit reached')

@@ -41,3 +41,11 @@
   background: radial-gradient(circle, var(--color-bulb) 0 3px, transparent 4px) center / 1.25rem 1rem repeat-x
     var(--color-velvet-deep);
 }
+
+@utility button-primary {
+  @apply cursor-pointer rounded-sm bg-bulb px-8 py-4 text-center text-lg font-bold text-ink shadow-lg shadow-black/40 transition-colors hover:bg-cream aria-disabled:cursor-progress aria-disabled:bg-rose;
+}
+
+@utility button-secondary {
+  @apply cursor-pointer rounded-sm border-2 border-rose px-6 py-3 text-center font-bold text-cream transition-colors hover:border-cream hover:bg-velvet-light;
+}

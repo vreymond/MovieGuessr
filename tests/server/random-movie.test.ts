@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import type { Movie } from '../../shared/types/movie'
-import { getRandomMovie } from '../../server/services/random-movie'
-import type { MovieCandidate, TmdbClient } from '../../server/services/tmdb'
+import { getRandomMovie, getRandomMovieFromList } from '../../server/services/random-movie'
+import { TmdbError, type MovieCandidate, type TmdbClient } from '../../server/services/tmdb'
 
 /** Fake catalog: one list of movie ids per page. */
 function catalog(...pages: number[][]) {
@@ -48,5 +48,41 @@ describe('getRandomMovie', () => {
     const tmdb = catalog([1])
     tmdb.getMovie.mockRejectedValue(new Error('boom'))
     await expect(getRandomMovie(tmdb)).rejects.toThrow('boom')
+  })
+})
+
+describe('getRandomMovieFromList', () => {
+  const list = [1, 2, 3, 4].map(id => ({ id, title: `Movie ${id}`, year: 2000 }))
+
+  it('can pick any movie of the list', async () => {
+    const ids = []
+    for (const position of [0, 0.25, 0.5, 0.999]) {
+      ids.push((await getRandomMovieFromList(catalog(), list, () => position)).id)
+    }
+    expect(ids).toEqual([1, 2, 3, 4])
+  })
+
+  it('tries another movie when TMDB has no usable data', async () => {
+    const tmdb = catalog()
+    tmdb.getMovie.mockRejectedValueOnce(new TmdbError('no-result', ''))
+    await expect(getRandomMovieFromList(tmdb, list, () => 0)).resolves.toMatchObject({ id: 2 })
+  })
+
+  it('stops after three unusable movies, without trying one twice', async () => {
+    const tmdb = catalog()
+    tmdb.getMovie.mockRejectedValue(new TmdbError('invalid-response', ''))
+    await expect(getRandomMovieFromList(tmdb, list, () => 0)).rejects.toMatchObject({ code: 'no-result' })
+    expect(tmdb.getMovie.mock.calls.map(([movie]) => movie.id)).toEqual([1, 2, 3])
+  })
+
+  it('does not retry when TMDB itself fails', async () => {
+    const tmdb = catalog()
+    tmdb.getMovie.mockRejectedValue(new TmdbError('unavailable', ''))
+    await expect(getRandomMovieFromList(tmdb, list)).rejects.toMatchObject({ code: 'unavailable' })
+    expect(tmdb.getMovie).toHaveBeenCalledTimes(1)
+  })
+
+  it('reports an empty list', async () => {
+    await expect(getRandomMovieFromList(catalog(), [])).rejects.toMatchObject({ code: 'no-result' })
   })
 })
