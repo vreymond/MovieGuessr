@@ -40,7 +40,25 @@ npm test
 
 ## Configuration
 
-Copy `.env.sample` to `.env` and fill in the values. The `.env` file must never be committed.
+Movie data comes from [TMDB](https://www.themoviedb.org), which requires a free account.
+
+1. Copy `.env.sample` to `.env`. The `.env` file must never be committed.
+2. Copy the **API Read Access Token** from your [TMDB API settings](https://www.themoviedb.org/settings/api). The shorter API key does not work.
+3. Set it as `NUXT_TMDB_ACCESS_TOKEN` in `.env`.
+
+The token is only used by the server and is never sent to the browser. `npm run preview` also reads `.env`. Any other production server needs the variable in its environment.
+
+## API
+
+`GET /api/movies/random` returns a random well-known movie in French: at least 1,000 votes, an average of 6/10 or more, a poster, and no adult content. The response type is `Movie`, in `shared/types/movie.ts`.
+
+| Status | Meaning |
+| --- | --- |
+| 200 | Movie found |
+| 404 | No movie matches the criteria |
+| 500 | Missing or refused TMDB token |
+| 502 | TMDB unreachable, or unexpected response |
+| 503 | TMDB rate limit reached |
 
 ## Documentation
 
