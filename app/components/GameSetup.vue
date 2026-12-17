@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import type { GameMode, GameSettings } from '#shared/game/game'
+import { countRegularRounds, type GameMode, type GameSettings } from '#shared/game/game'
+import { MOVIE_LEVELS, type MovieLevel } from '#shared/types/movie-level'
 
 const emit = defineEmits<{ start: [settings: GameSettings] }>()
 
@@ -8,19 +9,35 @@ const namesByMode = reactive<Record<GameMode, string[]>>({
   teams: ['Équipe 1', 'Équipe 2'],
   players: ['', '', ''],
 })
+const level = ref<MovieLevel>('easy')
+const durationSeconds = ref(90)
+const turnsEach = ref(5)
 const error = ref('')
 
 const options = computed(() => GAME_MODES[mode.value])
 const names = computed(() => namesByMode[mode.value])
 const modeOptions = Object.entries(GAME_MODES).map(([value, { label, description }]) =>
   ({ value: value as GameMode, label, description }))
+const levelOptions = MOVIE_LEVELS.map(value => ({ value, ...LEVEL_LABELS[value] }))
+const durationOptions = DURATIONS.map(value => ({ value, label: `${value} s` }))
+const turnOptions = TURN_COUNTS.map(value => ({ value, label: String(value) }))
+
+const settings = computed<GameSettings>(() => ({
+  mode: mode.value,
+  names: names.value.map(name => name.trim()),
+  level: level.value,
+  durationSeconds: durationSeconds.value,
+  turnsEach: turnsEach.value,
+}))
+const roundCount = computed(() => countRegularRounds(settings.value))
+const maxMinutes = computed(() => Math.ceil(roundCount.value * (durationSeconds.value + SECONDS_BETWEEN_ROUNDS) / 60))
 
 function addName() {
   names.value.push(mode.value === 'teams' ? `Équipe ${names.value.length + 1}` : '')
 }
 
 function submit() {
-  const cleanNames = names.value.map(name => name.trim())
+  const cleanNames = settings.value.names
   if (cleanNames.includes('')) {
     error.value = 'Donnez un nom à tout le monde.'
     return
@@ -30,7 +47,7 @@ function submit() {
     return
   }
   error.value = ''
-  emit('start', { mode: mode.value, names: cleanNames, level: 'easy', durationSeconds: 90, turnsEach: 5 })
+  emit('start', settings.value)
 }
 
 watch(mode, () => {
@@ -77,7 +94,19 @@ watch(mode, () => {
       </button>
     </fieldset>
 
+    <OptionGroup v-model="level" legend="Niveau" :options="levelOptions" class="[--option-width:14rem]" />
+    <OptionGroup v-model="durationSeconds" legend="Durée d’une manche" :options="durationOptions" class="[--option-width:5rem]" />
+    <OptionGroup
+      v-model="turnsEach"
+      :legend="mode === 'teams' ? 'Tours par équipe' : 'Tours par joueur'"
+      :options="turnOptions"
+      class="[--option-width:4rem]"
+    />
+
     <div>
+      <p class="mb-4 text-center text-rose">
+        {{ roundCount }} manches, {{ maxMinutes }} min environ au maximum.
+      </p>
       <p v-if="error" role="alert" class="mb-3 font-bold text-bulb">
         {{ error }}
       </p>

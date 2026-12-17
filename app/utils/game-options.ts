@@ -35,4 +35,6 @@ export const LEVEL_LABELS: Record<MovieLevel, { label: string, description: stri
 
 export const DURATIONS = [60, 90, 120]
 export const TURN_COUNTS = [1, 2, 3, 4, 5, 6, 8, 10]
+/** Rough time to pass the phone and read the movie, to estimate the length of a game. */
+export const SECONDS_BETWEEN_ROUNDS = 30
 export const MAX_NAME_LENGTH = 20
