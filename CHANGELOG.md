@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- Game setup: teams or individual players, level, duration, and number of turns. The current page becomes quick play.
 - Lists of 2,080 well-known movies, sorted by how hard they are to mime.
 - `level` and `exclude` parameters for `GET /api/movies/random`.
 
