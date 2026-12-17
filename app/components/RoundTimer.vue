@@ -8,6 +8,12 @@ const remainingMs = useCountdown(startedAt, durationMs)
 const remainingSeconds = computed(() => Math.ceil(remainingMs.value / 1000))
 const isEnding = computed(() => remainingSeconds.value <= LAST_SECONDS)
 
+useWakeLock()
+watch(remainingSeconds, (seconds) => {
+  if (seconds === 0) signal(800, 440)
+  else if (seconds === LAST_SECONDS || seconds <= 5) signal(150)
+})
+
 // Also ends the round at once when the time ran out while the page was closed.
 onMounted(() => {
   watch(remainingMs, remaining => remaining === 0 && emit('end'), { immediate: true })

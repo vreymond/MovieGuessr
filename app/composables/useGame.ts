@@ -57,6 +57,7 @@ export function useGame() {
 
   function startTimer() {
     if (!state.round || state.step !== 'movie' || isMovieLoading.value) return
+    enableSignals()
     state.round.startedAt = Date.now()
     state.step = 'playing'
     movieError.value = ''
