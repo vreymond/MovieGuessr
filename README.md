@@ -58,10 +58,16 @@ An Internet connection is needed to get movies. Without one, the application sho
 
 `GET /api/movies/random` returns a random well-known movie in French: at least 1,000 votes, an average of 6/10 or more, a poster, and no adult content. The response type is `Movie`, in `shared/types/movie.ts`.
 
+Optional parameters:
+
+- `level`: `easy`, `medium`, `hard`, or `very-hard`. Picks from the list of that level instead. See [docs/movie-levels.md](docs/movie-levels.md).
+- `exclude`: with `level`, comma-separated TMDB ids to skip.
+
 | Status | Meaning |
 | --- | --- |
 | 200 | Movie found |
-| 404 | No movie matches the criteria |
+| 400 | Unknown level |
+| 404 | No movie matches the criteria, or every movie of the level is excluded |
 | 500 | Missing or refused TMDB token |
 | 502 | TMDB unreachable, or unexpected response |
 | 503 | TMDB rate limit reached |
