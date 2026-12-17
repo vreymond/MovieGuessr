@@ -1,0 +1,22 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [Unreleased]
+
+## [0.1.0] - 2026-12-17
+
+### Added
+
+- Initial project structure.
+- Core project documentation.
+- Environment variable sample (`.env.sample`).
+- `NUXT_TMDB_ACCESS_TOKEN` variable in `.env.sample`, for The Movie Database (TMDB).
+- Continuous integration workflow.
+- Nuxt 4 application base with strict TypeScript, Tailwind CSS, ESLint, and Vitest.
+- `GET /api/movies/random` endpoint, which returns a random well-known movie from TMDB.
+- Home page in French: random movie with its poster and details, and a button to load another one.
+- TMDB logo and attribution notice.
+- Installable progressive web app, with placeholder icons and an offline message.
