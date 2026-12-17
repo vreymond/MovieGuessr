@@ -31,7 +31,7 @@ const announcement = computed(() => {
         />
       </div>
       <!-- Always at hand at the bottom of the screen, whatever the synopsis length. -->
-      <div class="pointer-events-none sticky bottom-0 mt-6 pb-4 text-center">
+      <div class="pointer-events-none sticky bottom-0 bg-linear-to-t from-velvet from-60% to-transparent pt-12 pb-4 text-center">
         <button
           type="button"
           class="pointer-events-auto w-full max-w-sm cursor-pointer rounded-sm bg-bulb px-8 py-4 text-lg font-bold text-ink shadow-lg shadow-black/40 transition-colors hover:bg-cream aria-disabled:cursor-progress aria-disabled:bg-rose"
