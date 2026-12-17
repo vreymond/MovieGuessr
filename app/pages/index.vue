@@ -1,3 +1,11 @@
+<script setup lang="ts">
+const hasSavedGame = ref(false)
+
+onMounted(() => {
+  hasSavedGame.value = readSavedState().game !== null
+})
+</script>
+
 <template>
   <div class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 py-6">
     <h2 class="text-center font-display text-4xl text-balance">
@@ -5,7 +13,7 @@
     </h2>
     <div class="flex flex-col gap-3">
       <NuxtLink to="/game" class="button-primary">
-        Nouvelle partie
+        {{ hasSavedGame ? 'Reprendre la partie' : 'Nouvelle partie' }}
       </NuxtLink>
       <p class="text-center text-rose">
         En équipes ou chacun pour soi, avec chrono et scores.

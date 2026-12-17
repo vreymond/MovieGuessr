@@ -2,16 +2,18 @@
 import { countRegularRounds, type GameMode, type GameSettings } from '#shared/game/game'
 import { MOVIE_LEVELS, type MovieLevel } from '#shared/types/movie-level'
 
+const { initial } = defineProps<{ initial: GameSettings | null }>()
 const emit = defineEmits<{ start: [settings: GameSettings] }>()
 
-const mode = ref<GameMode>('teams')
+const mode = ref<GameMode>(initial?.mode ?? 'teams')
 const namesByMode = reactive<Record<GameMode, string[]>>({
   teams: ['Équipe 1', 'Équipe 2'],
   players: ['', '', ''],
 })
-const level = ref<MovieLevel>('easy')
-const durationSeconds = ref(90)
-const turnsEach = ref(5)
+if (initial) namesByMode[initial.mode] = [...initial.names]
+const level = ref<MovieLevel>(initial?.level ?? 'easy')
+const durationSeconds = ref(initial?.durationSeconds ?? 90)
+const turnsEach = ref(initial?.turnsEach ?? 5)
 const error = ref('')
 
 const options = computed(() => GAME_MODES[mode.value])
