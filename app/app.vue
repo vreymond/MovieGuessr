@@ -24,6 +24,12 @@ const announcement = computed(() => {
           text="Aucun film ne correspond aux critères. Relancez la recherche."
         />
         <StatusMessage
+          v-else-if="state === 'offline'"
+          role="alert"
+          title="Vous êtes hors connexion"
+          text="MovieGuessr a besoin d’Internet pour choisir un film. Réessayez une fois reconnecté."
+        />
+        <StatusMessage
           v-else
           role="alert"
           title="La projection est interrompue"

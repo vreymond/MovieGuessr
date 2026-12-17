@@ -48,6 +48,12 @@ Movie data comes from [TMDB](https://www.themoviedb.org), which requires a free 
 
 The token is only used by the server and is never sent to the browser. `npm run preview` also reads `.env`. Any other production server needs the variable in its environment.
 
+## Progressive web app
+
+The application can be installed on the home screen of compatible devices. The service worker only exists in production builds, so use `npm run build` and `npm run preview` to test it. Browsers require HTTPS, except on `localhost`.
+
+An Internet connection is needed to get movies. Without one, the application shows a message. The current icons are placeholders, generated from `public/icon.svg`.
+
 ## API
 
 `GET /api/movies/random` returns a random well-known movie in French: at least 1,000 votes, an average of 6/10 or more, a poster, and no adult content. The response type is `Movie`, in `shared/types/movie.ts`.
