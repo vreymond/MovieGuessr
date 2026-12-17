@@ -3,7 +3,7 @@
 A progressive web app party game where players make others guess a randomly picked movie through mime, quotes, and more.
 
 - **Author:** Valentin Reymond
-- **Version:** 0.1.0
+- **Version:** 0.2.0
 
 The authoritative version number is defined in `package.json`.
 
