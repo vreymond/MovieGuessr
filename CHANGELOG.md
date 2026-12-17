@@ -11,4 +11,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Initial project structure.
 - Core project documentation.
 - Environment variable sample (`.env.sample`).
+- `TMDB_API_KEY` variable in `.env.sample`, for The Movie Database (TMDB).
 - Continuous integration workflow.
