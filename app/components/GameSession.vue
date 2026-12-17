@@ -1,16 +1,103 @@
 <script setup lang="ts">
-const { state, start, quit } = useGame()
+const {
+  state,
+  nextTurn,
+  isMovieLoading,
+  movieError,
+  start,
+  quit,
+  drawMovie,
+  startTimer,
+  stopTimer,
+  chooseFinder,
+  resumeTimer,
+} = useGame()
+
+function confirmQuit() {
+  if (window.confirm('Quitter la partie ? Les scores seront perdus.')) quit()
+}
+
+// Each step replaces the screen: go back to the top, and tell screen readers.
+const screen = useTemplateRef('screen')
+watch(() => state.step, async () => {
+  await nextTick()
+  window.scrollTo(0, 0)
+  screen.value?.focus({ preventScroll: true })
+})
 </script>
 
 <template>
   <GameSetup v-if="!state.game" :initial="state.lastSettings" @start="start" />
-  <div v-else class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-6 text-center">
-    <h2 class="font-display text-4xl">
-      La partie est prête
-    </h2>
-    <p>{{ state.game.settings.names.join(', ') }}</p>
-    <button type="button" class="button-secondary" @click="quit">
-      Quitter la partie
-    </button>
+  <div v-else ref="screen" tabindex="-1" class="mx-auto flex w-full max-w-md flex-1 flex-col outline-none">
+    <section
+      v-if="state.step === 'finder' && nextTurn && nextTurn.phase !== 'finished'"
+      class="flex flex-1 flex-col justify-center gap-8"
+    >
+      <h2 class="text-center font-display text-4xl">
+        Qui a trouvé ?
+      </h2>
+      <FinderChoice :names="state.game.settings.names" :mimer="nextTurn.participant" @choose="chooseFinder" />
+      <button type="button" class="cursor-pointer py-3 text-rose underline hover:text-cream" @click="resumeTimer">
+        Personne, revenir au chrono
+      </button>
+    </section>
+
+    <template v-else-if="state.round && state.step !== 'turn'">
+      <RoundMovie :movie="state.round.movie" class="flex-1" />
+      <RoundActions v-if="state.step === 'playing' && state.round.startedAt">
+        <RoundTimer
+          :started-at="state.round.startedAt"
+          :duration-ms="state.game.settings.durationSeconds * 1000"
+          @end="stopTimer(false)"
+        />
+        <div class="grid grid-cols-2 gap-3">
+          <button type="button" class="button-secondary px-2" @click="stopTimer(false)">
+            Abandonner
+          </button>
+          <button type="button" class="button-primary px-2" @click="stopTimer(true)">
+            Trouvé !
+          </button>
+        </div>
+      </RoundActions>
+      <RoundActions v-else>
+        <button type="button" class="button-primary" :aria-disabled="isMovieLoading" @click="startTimer">
+          Lancer le chrono
+        </button>
+        <button
+          v-if="!state.round.isMovieChanged"
+          type="button"
+          class="button-secondary"
+          :aria-disabled="isMovieLoading"
+          @click="drawMovie"
+        >
+          {{ isMovieLoading ? 'Chargement…' : 'Changer de film (une seule fois)' }}
+        </button>
+        <p v-if="movieError" role="alert" class="text-center font-bold text-bulb">
+          {{ movieError }}
+        </p>
+      </RoundActions>
+    </template>
+
+    <div v-else class="flex flex-1 flex-col justify-center gap-8">
+      <template v-if="nextTurn && nextTurn.phase !== 'finished'">
+        <TurnAnnouncement
+          :game="state.game"
+          :participant="nextTurn.participant"
+          :is-tie-break="nextTurn.phase === 'tie-break'"
+        />
+        <p v-if="movieError" role="alert" class="text-center font-bold text-bulb">
+          {{ movieError }}
+        </p>
+        <button type="button" class="button-primary" :aria-disabled="isMovieLoading" @click="drawMovie">
+          {{ isMovieLoading ? 'Chargement…' : 'Voir le film' }}
+        </button>
+      </template>
+      <h2 v-else class="text-center font-display text-4xl">
+        La partie est terminée
+      </h2>
+      <button type="button" class="button-secondary" @click="confirmQuit">
+        Quitter la partie
+      </button>
+    </div>
   </div>
 </template>

@@ -5,6 +5,9 @@ const settings = { mode: 'teams', names: ['A', 'B'], level: 'easy', durationSeco
 const state: SavedState = {
   lastSettings: { ...settings, names: [...settings.names] },
   game: { settings: { ...settings, names: [...settings.names] }, results: [] },
+  step: 'turn',
+  round: null,
+  playedMovieIds: [1, 2],
 }
 const DAY = 24 * 60 * 60 * 1000
 
