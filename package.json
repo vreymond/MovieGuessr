@@ -1,24 +1,28 @@
 {
   "name": "movieguessr",
   "version": "0.0.1",
+  "private": true,
   "description": "A progressive web app party game where players make others guess a randomly picked movie through mime, quotes, and more.",
   "author": "Valentin Reymond",
   "license": "MIT",
   "type": "module",
-  "exports": {
-    "types": "./dist/index.d.ts",
-    "default": "./dist/index.js"
+  "engines": {
+    "node": "^24.15.0 || >=26.0.0"
   },
-  "files": ["dist"],
-  "engines": { "node": ">=24" },
   "scripts": {
-    "build": "tsc -p tsconfig.build.json",
-    "start": "node dist/main.js",
-    "typecheck": "tsc",
-    "test": "node --test"
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "typecheck": "nuxt typecheck"
+  },
+  "dependencies": {
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.47"
   },
   "devDependencies": {
-    "@types/node": "^24.0.0",
-    "typescript": "^7.0.2"
+    "@types/node": "^24.19.5",
+    "typescript": "^6.0.3",
+    "vue-tsc": "^3.4.3"
   }
 }
