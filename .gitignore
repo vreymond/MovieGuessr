@@ -24,3 +24,6 @@ node_modules/
 
 # Environment variables: only the sample is public
 !.env.sample
+
+# Local development notes
+/CLAUDE.md
