@@ -15,17 +15,24 @@ const STATUS_BY_CODE: Record<TmdbErrorCode, number> = {
 const isMovieLevel = (value: unknown): value is MovieLevel =>
   MOVIE_LEVELS.some(level => level === value)
 
+/** Reads a comma-separated list of movie ids. */
+const parseIds = (value: unknown): Set<number> =>
+  new Set(typeof value === 'string' ? value.split(',').map(Number) : [])
+
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'no-store')
   const { tmdbAccessToken } = useRuntimeConfig(event)
-  const { level } = getQuery(event)
+  const { level, exclude } = getQuery(event)
   if (level !== undefined && !isMovieLevel(level)) {
     throw createError({ statusCode: 400, statusMessage: 'Unknown movie level' })
   }
 
   try {
     const tmdb = createTmdbClient(tmdbAccessToken)
-    return level ? await getRandomMovieFromList(tmdb, MOVIE_LISTS[level]) : await getRandomMovie(tmdb)
+    if (!level) return await getRandomMovie(tmdb)
+
+    const excludedIds = parseIds(exclude)
+    return await getRandomMovieFromList(tmdb, MOVIE_LISTS[level].filter(({ id }) => !excludedIds.has(id)))
   }
   catch (error) {
     if (!(error instanceof TmdbError)) throw error
