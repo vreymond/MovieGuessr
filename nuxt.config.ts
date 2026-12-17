@@ -11,7 +11,16 @@ export default defineNuxtConfig({
       title: 'MovieGuessr',
     },
   },
+  runtimeConfig: {
+    // Server only. Filled at runtime by NUXT_TMDB_ACCESS_TOKEN.
+    tmdbAccessToken: '',
+  },
   css: ['~/assets/css/main.css'],
+  nitro: {
+    typescript: {
+      tsConfig: { include: ['../tests/**/*'] },
+    },
+  },
   vite: {
     plugins: [tailwindcss()],
   },
