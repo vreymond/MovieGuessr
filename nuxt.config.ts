@@ -1,3 +1,5 @@
+import tailwindcss from '@tailwindcss/vite'
+
 export default defineNuxtConfig({
   compatibilityDate: '2026-12-17',
   devtools: { enabled: false },
@@ -7,5 +9,9 @@ export default defineNuxtConfig({
       htmlAttrs: { lang: 'fr' },
       title: 'MovieGuessr',
     },
+  },
+  css: ['~/assets/css/main.css'],
+  vite: {
+    plugins: [tailwindcss()],
   },
 })
