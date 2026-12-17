@@ -42,5 +42,6 @@ const announcement = computed(() => {
         </button>
       </div>
     </main>
+    <TmdbAttribution />
   </div>
 </template>
