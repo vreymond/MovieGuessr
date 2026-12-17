@@ -38,6 +38,20 @@ npm run typecheck
 npm test
 ```
 
+## Playing
+
+- **Quick play:** a random movie, without timer or score.
+- **Game:** one phone, held by the person who mimes. The app manages turns, time, and points.
+
+| Mode | Participants | Who scores |
+| --- | --- | --- |
+| Teams | 2 to 6 teams | The team of the person who mimes |
+| Individual players | 3 to 12 players | The person who mimes and the one who finds, equally |
+
+A movie found at once is worth 100, 200, 300, or 400 points, depending on the level. The value drops to half at the end of the time. A movie not found is worth nothing.
+
+The game is saved in the browser and deleted after 30 days without playing.
+
 ## Configuration
 
 Movie data comes from [TMDB](https://www.themoviedb.org), which requires a free account.
