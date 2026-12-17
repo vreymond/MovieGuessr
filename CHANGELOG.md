@@ -8,7 +8,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
-- Game setup: teams or individual players, level, duration, and number of turns. The current page becomes quick play.
+- Games with a timer and scores, for teams or individual players, with a choice of level, duration, and number of turns.
+- Points that depend on the level and the time taken, tie-break rounds, and a final ranking.
+- Games saved in the browser, to resume after a reload or a locked phone.
+- Home page with a choice between a game and quick play. The random movie page moved to `/quick`.
 - Lists of 2,080 well-known movies, sorted by how hard they are to mime.
 - `level` and `exclude` parameters for `GET /api/movies/random`.
 
