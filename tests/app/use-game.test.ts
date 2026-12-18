@@ -199,6 +199,44 @@ describe('movie', () => {
   })
 })
 
+describe('new game', () => {
+  it.each(['turn', 'movie', 'playing', 'finder', 'result'])('can start after quitting at the step "%s"', async (step) => {
+    const game = await openGame()
+    game.start(players)
+    if (step !== 'turn') await game.drawMovie()
+    if (!['turn', 'movie'].includes(step)) game.startTimer()
+    if (['finder', 'result'].includes(step)) game.stopTimer(true)
+    if (step === 'result') game.chooseFinder(1)
+    expect(game.state.step).toBe(step)
+
+    game.quit()
+    expect(game.state).toMatchObject({ game: null, round: null, lastSettings: players })
+    game.start(teams)
+    expect(game.state).toMatchObject({ step: 'turn', round: null, game: { settings: teams, results: [] } })
+  })
+
+  it.each(['success', 'failure'])('does not wait for the movie of the previous game (%s)', async (outcome) => {
+    const game = await openGame()
+    game.start(teams)
+    const answer = await fetchMovie()
+    let settle = () => {}
+    fetchMovie.mockImplementationOnce(() => new Promise((resolve, reject) => {
+      settle = () => outcome === 'success' ? resolve(answer) : reject(new Error('failed'))
+    }))
+    const oldRequest = game.drawMovie()
+    game.quit()
+    game.start(teams)
+
+    const newRequest = game.drawMovie()
+    settle()
+    await oldRequest
+    await newRequest
+    expect(game.state).toMatchObject({ step: 'movie', round: { movie: { id: 2 }, isMovieChanged: false } })
+    expect(game.movieError.value).toBe('')
+    expect(game.isMovieLoading.value).toBe(false)
+  })
+})
+
 describe('reload', () => {
   const openCountdown = (startedAt: number) => scope.run(() => useCountdown(startedAt, DURATION))!
 

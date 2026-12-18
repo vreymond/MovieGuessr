@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- A game can be left at any time, even during a round, and the home page can start a new game while another one is saved.
+
 ## [0.2.2] - 2026-12-18
 
 ### Changed
