@@ -16,6 +16,34 @@ describe('saved game', () => {
     expect(parseState(serializeState(state, 0), DAY)).toEqual(state)
   })
 
+  it('is restored during a round', () => {
+    const movie = {
+      id: 1, title: 'A', originalTitle: 'A', year: null, genres: [], directors: [], cast: ['B'],
+      overview: null, rating: 7, voteCount: 1, posterUrl: '/a.jpg',
+    }
+    const playing: SavedState = {
+      ...state,
+      game: { ...state.game!, results: [{ participant: 1, found: true, finder: 0, elapsedMs: 5 }] },
+      step: 'playing',
+      round: { movie, isMovieChanged: true, startedAt: 1, elapsedMs: null },
+    }
+    expect(parseState(serializeState(playing, 0), DAY)).toEqual(playing)
+  })
+
+  it.each<[string, object]>([
+    ['the game is incomplete', { game: {} }],
+    ['the settings are incomplete', { game: { settings: { names: ['A', 'B'] }, results: [] } }],
+    ['the level is unknown', { game: { settings: { ...settings, level: 'other' }, results: [] } }],
+    ['a result belongs to nobody', { game: { settings, results: [{ participant: 2, found: false, finder: null, elapsedMs: 0 }] } }],
+    ['the last settings are damaged', { lastSettings: { mode: 'teams' } }],
+    ['the step is unknown', { step: 'other' }],
+    ['the round has no movie', { round: { isMovieChanged: false, startedAt: null, elapsedMs: null } }],
+    ['the played movies are not a list', { playedMovieIds: null }],
+  ])('is ignored when %s', (_, damage) => {
+    const text = JSON.stringify({ version: 1, savedAt: 0, state: { ...state, ...damage } })
+    expect(parseState(text, 0)).toEqual(parseState(null))
+  })
+
   it.each([
     ['missing', null],
     ['damaged', '{"version":1,'],
