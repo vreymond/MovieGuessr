@@ -1,8 +1,13 @@
 <script setup lang="ts">
-const hasSavedGame = ref(false)
+const GAME_LABELS: Record<GameStatus, string> = {
+  none: 'Nouvelle partie',
+  running: 'Reprendre la partie',
+  finished: 'Voir le classement',
+}
+const gameStatus = ref<GameStatus>('none')
 
 onMounted(() => {
-  hasSavedGame.value = readSavedState().game !== null
+  gameStatus.value = getGameStatus(readSavedState())
 })
 
 // Only exists in the browser, once the service worker is registered.
@@ -22,7 +27,7 @@ const { $pwa } = useNuxtApp()
     </h2>
     <div class="flex flex-col gap-3">
       <NuxtLink to="/game" class="button-primary">
-        {{ hasSavedGame ? 'Reprendre la partie' : 'Nouvelle partie' }}
+        {{ GAME_LABELS[gameStatus] }}
       </NuxtLink>
       <p class="text-center text-rose">
         En équipes ou chacun pour soi, avec chrono et scores.
