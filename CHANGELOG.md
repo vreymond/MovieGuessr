@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Quick play finds a movie faster, with one request less to TMDB.
 
+### Fixed
+
+- Quick play opens at once with its loading screen, and shows an error when the movie takes more than 15 seconds.
+
 ### Security
 
 - `GET /api/movies/random` accepts 60 requests per minute from the same address, and rejects an invalid `exclude` list.
