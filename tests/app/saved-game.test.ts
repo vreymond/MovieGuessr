@@ -1,8 +1,9 @@
-import { describe, expect, it } from 'vitest'
-import { getGameStatus, parseState, serializeState, type SavedState } from '../../app/utils/saved-game'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createEmptyState, getGameStatus, type GameState } from '../../app/utils/game-state'
+import { clearSavedGame, parseState, readSavedState, serializeState, writeSavedState } from '../../app/utils/saved-game'
 
 const settings = { mode: 'teams', names: ['A', 'B'], level: 'easy', durationSeconds: 90, turnsEach: 5 } as const
-const state: SavedState = {
+const state: GameState = {
   lastSettings: { ...settings, names: [...settings.names] },
   game: { settings: { ...settings, names: [...settings.names] }, results: [] },
   step: 'turn',
@@ -21,7 +22,7 @@ describe('saved game', () => {
       id: 1, title: 'A', originalTitle: 'A', year: null, genres: [], directors: [], cast: ['B'],
       overview: null, rating: 7, voteCount: 1, posterUrl: '/a.jpg',
     }
-    const playing: SavedState = {
+    const playing: GameState = {
       ...state,
       game: { ...state.game!, results: [{ participant: 1, found: true, finder: 0, elapsedMs: 5 }] },
       step: 'playing',
@@ -41,32 +42,78 @@ describe('saved game', () => {
     ['the played movies are not a list', { playedMovieIds: null }],
   ])('is ignored when %s', (_, damage) => {
     const text = JSON.stringify({ version: 1, savedAt: 0, state: { ...state, ...damage } })
-    expect(parseState(text, 0)).toEqual(parseState(null))
+    expect(parseState(text, 0)).toBeNull()
   })
 
   it.each([
-    ['missing', null],
     ['damaged', '{"version":1,'],
     ['not an object', 'null'],
     ['from another version', '{"version":0,"savedAt":0,"state":{}}'],
   ])('is ignored when %s', (_, text) => {
-    expect(parseState(text, 0).game).toBeNull()
+    expect(parseState(text, 0)).toBeNull()
   })
 
   it('is ignored after 30 days', () => {
-    expect(parseState(serializeState(state, 0), 30 * DAY).game).toBeNull()
+    expect(parseState(serializeState(state, 0), 30 * DAY)).toBeNull()
+  })
+})
+
+describe('browser storage', () => {
+  function stubStorage(initial?: string) {
+    const items = new Map(initial === undefined ? [] : [['movieguessr:game', initial]])
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => items.get(key) ?? null,
+      setItem: (key: string, value: string) => items.set(key, value),
+      removeItem: (key: string) => items.delete(key),
+    })
+    return items
+  }
+  afterEach(() => vi.unstubAllGlobals())
+
+  it('gives back what was saved', () => {
+    stubStorage()
+    expect(readSavedState()).toEqual(createEmptyState())
+    writeSavedState(state)
+    expect(readSavedState()).toEqual(state)
+  })
+
+  it.each([
+    ['expired', serializeState(state, Date.now() - 31 * DAY)],
+    ['damaged', '{'],
+  ])('deletes an %s game', (_, text) => {
+    const items = stubStorage(text)
+    expect(readSavedState()).toEqual(createEmptyState())
+    expect(items.size).toBe(0)
+  })
+
+  it('forgets the game, but not what helps to start the next one', () => {
+    stubStorage(serializeState({ ...state, step: 'result' }))
+    clearSavedGame()
+    expect(readSavedState()).toEqual({ ...state, game: null, step: 'turn', round: null })
+  })
+
+  it('lets the game work when the browser refuses storage', () => {
+    const refuse = () => {
+      throw new Error('refused')
+    }
+    vi.stubGlobal('localStorage', { getItem: refuse, setItem: refuse, removeItem: refuse })
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
+    expect(readSavedState()).toEqual(createEmptyState())
+    expect(() => writeSavedState(state)).not.toThrow()
+    expect(warn).toHaveBeenCalledOnce()
+    warn.mockRestore()
   })
 })
 
 describe('game status', () => {
   const result = (participant: number, found: boolean) => ({ participant, found, finder: null, elapsedMs: 10_000 })
-  const withResults = (found: boolean[], step: SavedState['step'] = 'turn'): SavedState => ({
+  const withResults = (found: boolean[], step: GameState['step'] = 'turn'): GameState => ({
     ...state,
     step,
     game: { settings: { ...settings, names: ['A', 'B'], turnsEach: 1 }, results: found.map((isFound, index) => result(index % 2, isFound)) },
   })
 
-  it.each<[string, SavedState, string]>([
+  it.each<[string, GameState, string]>([
     ['there is no game', { ...state, game: null }, 'none'],
     ['rounds are left', withResults([true]), 'running'],
     ['a tie-break is needed', withResults([true, true]), 'running'],

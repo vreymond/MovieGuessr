@@ -1,10 +1,20 @@
 import { getNextTurn, type GameSettings } from '#shared/game/game'
+import { getElapsedMs } from '#shared/game/timer'
+import { MAX_EXCLUDED_MOVIES } from '#shared/types/movie-level'
 
-/** Below the size of the smallest level list, so that a movie is always left. */
-const MAX_PLAYED_MOVIES = 250
-export const MOVIE_TIMEOUT_MS = 15_000
-
-/** Current game, saved in the browser after each change. Client only. */
+/**
+ * Current game, saved in the browser after each change. Client only.
+ *
+ * `state.step` goes through these values at each round:
+ *
+ *     turn ── drawMovie ──> movie ── startTimer ──> playing ── stopTimer ──> result ── endTurn ──> turn
+ *
+ * In players mode, when the movie is found, `finder` comes between `playing` and `result`:
+ * `chooseFinder` goes on to the result, `resumeTimer` goes back to the timer.
+ *
+ * Each function does nothing when it does not apply to the current step,
+ * so a button pressed twice cannot break the game.
+ */
 export function useGame() {
   const state = reactive(readSavedState())
   watch(state, writeSavedState)
@@ -14,15 +24,13 @@ export function useGame() {
   const nextTurn = computed(() => state.game && getNextTurn(state.game))
 
   function start(settings: GameSettings) {
+    Object.assign(state, NO_GAME)
     state.lastSettings = settings
     state.game = { settings, results: [] }
-    state.step = 'turn'
-    state.round = null
   }
 
   function quit() {
-    state.game = null
-    state.round = null
+    Object.assign(state, NO_GAME)
     movieError.value = ''
     // A movie may still be loading: the next game must not wait for it.
     isMovieLoading.value = false
@@ -43,7 +51,7 @@ export function useGame() {
       // The players may have quit in the meantime.
       if (state.game !== game) return
 
-      state.playedMovieIds = [...state.playedMovieIds, movie.id].slice(-MAX_PLAYED_MOVIES)
+      state.playedMovieIds = [...state.playedMovieIds, movie.id].slice(-MAX_EXCLUDED_MOVIES)
       state.round = { movie, isMovieChanged: round !== null, startedAt: null, elapsedMs: null }
       state.step = 'movie'
     }
@@ -66,6 +74,7 @@ export function useGame() {
     movieError.value = ''
   }
 
+  /** Records the result of the current turn. The next turn is then deduced from the list of results. */
   function finishRound(found: boolean, finder: number | null, elapsedMs: number) {
     const { game } = state
     if (!game || !nextTurn.value || nextTurn.value.phase === 'finished') return
@@ -91,7 +100,7 @@ export function useGame() {
     if (!game || !round?.startedAt || state.step !== 'playing') return
 
     const durationMs = game.settings.durationSeconds * 1000
-    const elapsedMs = Math.min(Math.max(Date.now() - round.startedAt, 0), durationMs)
+    const elapsedMs = getElapsedMs(round.startedAt, durationMs)
 
     // Finding a movie earns nothing during a tie-break, so there is no need to ask who did.
     if (found && game.settings.mode === 'players' && nextTurn.value?.phase === 'regular') {
