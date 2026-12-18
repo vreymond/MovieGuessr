@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- Quick play opens at once with its loading screen, and shows an error when the movie takes more than 15 seconds.
+
 ## [0.2.1] - 2026-12-18
 
 ### Fixed
