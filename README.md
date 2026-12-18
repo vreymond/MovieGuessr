@@ -68,7 +68,7 @@ The application can be installed on the home screen of compatible devices. The s
 
 When a new version is available, the home page offers to install it. The application never reloads by itself.
 
-An Internet connection is needed to get movies. Without one, the application shows a message. The current icons are placeholders, generated from `public/icon.svg`.
+An Internet connection is needed to get movies. Without one, the home page and the current game still open, and the application shows a message when it needs a movie. The current icons are placeholders, generated from `public/icon.svg`.
 
 ## API
 
