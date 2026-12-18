@@ -1,4 +1,4 @@
-import type { Game, GameSettings } from '#shared/game/game'
+import { getNextTurn, type Game, type GameSettings } from '#shared/game/game'
 import type { Movie } from '#shared/types/movie'
 
 const STORAGE_KEY = 'movieguessr:game'
@@ -70,4 +70,12 @@ export function writeSavedState(state: SavedState) {
   catch (error) {
     console.warn('The game could not be saved', error)
   }
+}
+
+export type GameStatus = 'none' | 'running' | 'finished'
+
+/** A game still runs while its last result is displayed, because that result can be corrected. */
+export function getGameStatus({ game, step }: SavedState): GameStatus {
+  if (!game) return 'none'
+  return step !== 'result' && getNextTurn(game).phase === 'finished' ? 'finished' : 'running'
 }
