@@ -83,7 +83,7 @@ describe('getMovie', () => {
       overview: 'Chihiro découvre un monde peuplé d’esprits.',
       rating: 8.5,
       voteCount: 17000,
-      posterUrl: 'https://image.tmdb.org/t/p/w500/details.jpg',
+      posterUrl: 'https://image.tmdb.org/t/p/w780/details.jpg',
     })
   })
 
@@ -96,7 +96,7 @@ describe('getMovie', () => {
       directors: [],
       cast: [],
       overview: null,
-      posterUrl: 'https://image.tmdb.org/t/p/w500/list.jpg',
+      posterUrl: 'https://image.tmdb.org/t/p/w780/list.jpg',
     })
   })
 })

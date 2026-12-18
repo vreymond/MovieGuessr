@@ -1,7 +1,7 @@
 import type { Movie } from '#shared/types/movie'
 
 const API_URL = 'https://api.themoviedb.org/3'
-const POSTER_URL = 'https://image.tmdb.org/t/p/w500'
+const POSTER_URL = 'https://image.tmdb.org/t/p/w780'
 const LANGUAGE = 'fr-FR'
 const TIMEOUT_MS = 8_000
 const MAIN_CAST_SIZE = 5

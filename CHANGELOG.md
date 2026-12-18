@@ -10,6 +10,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - A game can be left at any time, even during a round, and the home page can start a new game while another one is saved.
 
+### Changed
+
+- The poster is much larger and sharper, above all for the person who mimes. The movie to mime takes the whole screen.
+
 ## [0.2.2] - 2026-12-18
 
 ### Changed
