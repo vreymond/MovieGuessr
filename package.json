@@ -1,6 +1,6 @@
 {
   "name": "movieguessr",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "private": true,
   "description": "A progressive web app party game where players make others guess a randomly picked movie through mime, quotes, and more.",
   "author": "Valentin Reymond",
