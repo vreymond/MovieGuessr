@@ -66,7 +66,7 @@ The token is only used by the server and is never sent to the browser. `npm run 
 
 The application can be installed on the home screen of compatible devices. The service worker only exists in production builds, so use `npm run build` and `npm run preview` to test it. Browsers require HTTPS, except on `localhost`.
 
-An Internet connection is needed to get movies. Without one, the application shows a message. The current icons are placeholders, generated from `public/icon.svg`.
+An Internet connection is needed to get movies. Without one, the home page and the current game still open, and the application shows a message when it needs a movie. The current icons are placeholders, generated from `public/icon.svg`.
 
 ## API
 
