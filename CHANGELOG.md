@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Vibration works again after a page reload during a round, and the sound comes back at the next tap.
+- A new version no longer reloads the page during a round. The home page offers the update instead.
 - The home page no longer offers to resume a finished game. It links to its ranking instead.
 
 ## [0.2.0] - 2026-12-17

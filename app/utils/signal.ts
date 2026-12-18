@@ -1,6 +1,6 @@
 let audio: AudioContext | undefined
 
-/** Browsers only allow sounds after a user action: call this from a click. */
+/** Browsers only allow sounds after a user action: call this from a click, a tap, or a key press. */
 export function enableSignals() {
   audio ??= new AudioContext()
   void audio.resume()
@@ -8,6 +8,9 @@ export function enableSignals() {
 
 /** Beeps and vibrates, where the device allows it. */
 export function signal(durationMs: number, frequency = 880) {
+  // Not supported by Safari.
+  if ('vibrate' in navigator) navigator.vibrate(durationMs)
+
   if (!audio) return
   const oscillator = audio.createOscillator()
   const volume = audio.createGain()
@@ -16,7 +19,4 @@ export function signal(durationMs: number, frequency = 880) {
   oscillator.connect(volume).connect(audio.destination)
   oscillator.start()
   oscillator.stop(audio.currentTime + durationMs / 1000)
-
-  // Not supported by Safari.
-  if ('vibrate' in navigator) navigator.vibrate(durationMs)
 }
