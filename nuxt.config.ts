@@ -4,6 +4,11 @@ const description = 'Un film au hasard à faire deviner à vos amis, par le mime
 
 export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@vite-pwa/nuxt'],
+  // Same content for everyone: built once, so that the service worker can serve them offline.
+  routeRules: {
+    '/': { prerender: true },
+    '/game': { prerender: true },
+  },
   compatibilityDate: '2026-12-17',
   devtools: { enabled: false },
   telemetry: false,
@@ -27,16 +32,20 @@ export default defineNuxtConfig({
     tmdbAccessToken: '',
   },
   css: ['~/assets/css/main.css'],
+  typescript: {
+    tsConfig: { include: ['../tests/app/**/*'] },
+  },
   nitro: {
     typescript: {
-      tsConfig: { include: ['../tests/**/*'] },
+      tsConfig: { include: ['../tests/server/**/*', '../tests/shared/**/*'] },
     },
   },
   vite: {
     plugins: [tailwindcss()],
   },
   pwa: {
-    registerType: 'autoUpdate',
+    // The home page offers the update: reloading by itself would interrupt a round.
+    registerType: 'prompt',
     manifest: {
       id: '/',
       name: 'MovieGuessr',
@@ -55,8 +64,8 @@ export default defineNuxtConfig({
     },
     generateSW: {
       globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
-      // Pages and API responses always come from the network.
-      // Without a connection, page loads show a static message instead.
+      // The home page and the game are precached, to resume a game without a connection.
+      // Other pages and API responses always come from the network, or show a static message.
       navigateFallback: null,
       runtimeCaching: [
         {
