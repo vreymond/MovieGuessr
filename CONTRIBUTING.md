@@ -8,6 +8,8 @@ Contributions are welcome.
 
 ## Workflow
 
+Read [docs/architecture.md](docs/architecture.md) first: it tells where things are and what to check before a change.
+
 Development happens on the `develop` branch, which must always work. The `main` branch only receives version bumps, merged from `develop`.
 
 1. Create a branch from the latest `develop`, dedicated to a single objective.
@@ -19,9 +21,7 @@ Development happens on the `develop` branch, which must always work. The `main` 
 Run the checks before submitting:
 
 ```sh
-npm run lint
-npm run typecheck
-npm test
+npm run check
 npm run build
 ```
 

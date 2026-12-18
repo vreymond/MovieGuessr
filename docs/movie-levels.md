@@ -21,4 +21,4 @@ The level tells how hard a movie is to mime, not how obscure it is. Every movie 
 
 ## Change a level
 
-Move the line to another file, then run `npm test`. It detects duplicates and invalid entries.
+Move the line to another file, keeping the alphabetical order, then run `npm test`. It detects duplicates and invalid entries.

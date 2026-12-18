@@ -46,7 +46,9 @@ describe('signal', () => {
 
   it('does nothing on a device without vibration or sound', async () => {
     vi.stubGlobal('navigator', {})
-    const { signal } = await import('../../app/utils/signal')
+    Reflect.deleteProperty(globalThis, 'AudioContext')
+    const { enableSignals, signal } = await import('../../app/utils/signal')
+    expect(enableSignals).not.toThrow()
     expect(() => signal(150)).not.toThrow()
   })
 })

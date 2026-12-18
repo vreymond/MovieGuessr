@@ -1,11 +1,12 @@
-/** The application sends up to 250 ids. */
-const MAX_IDS = 300
+import { MAX_EXCLUDED_MOVIES } from '#shared/types/movie-level'
 
 /** Reads a comma-separated list of TMDB movie ids. Returns `null` when it is not valid. */
 export function parseMovieIds(value: unknown): Set<number> | null {
   if (value === undefined || value === '') return new Set()
   if (typeof value !== 'string') return null
 
-  const ids = value.split(',', MAX_IDS + 1)
-  return ids.length <= MAX_IDS && ids.every(id => /^[1-9]\d{0,9}$/.test(id)) ? new Set(ids.map(Number)) : null
+  // One more than the maximum is enough to refuse the list, whatever its real length.
+  const ids = value.split(',', MAX_EXCLUDED_MOVIES + 1)
+  const isValid = ids.length <= MAX_EXCLUDED_MOVIES && ids.every(id => /^[1-9]\d{0,9}$/.test(id))
+  return isValid ? new Set(ids.map(Number)) : null
 }

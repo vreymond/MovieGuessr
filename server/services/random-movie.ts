@@ -1,5 +1,5 @@
 import type { Movie } from '#shared/types/movie'
-import type { MovieListEntry } from '#shared/types/movie-level'
+import type { MovieListEntry } from '../data/movie-lists'
 import { TmdbError, type TmdbClient } from './tmdb'
 
 const MAX_ATTEMPTS = 3
