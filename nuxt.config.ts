@@ -2,12 +2,37 @@ import tailwindcss from '@tailwindcss/vite'
 
 const description = 'Un film au hasard à faire deviner à vos amis, par le mime ou autrement.'
 
+const contentSecurityPolicy = [
+  'default-src \'self\'',
+  // Nuxt writes its configuration in inline scripts, and prerendered pages cannot carry a nonce.
+  'script-src \'self\' \'unsafe-inline\'',
+  'style-src \'self\' \'unsafe-inline\'',
+  'img-src \'self\' data: https://image.tmdb.org',
+  'object-src \'none\'',
+  'base-uri \'none\'',
+  'form-action \'self\'',
+  'frame-ancestors \'none\'',
+].join('; ')
+
 export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@vite-pwa/nuxt'],
   // Same content for everyone: built once, so that the service worker can serve them offline.
   routeRules: {
     '/': { prerender: true },
     '/game': { prerender: true },
+  },
+  // The development server needs more permissions, so the headers only exist in production.
+  $production: {
+    routeRules: {
+      '/**': {
+        headers: {
+          'Content-Security-Policy': contentSecurityPolicy,
+          'Referrer-Policy': 'strict-origin-when-cross-origin',
+          'X-Content-Type-Options': 'nosniff',
+          'X-Frame-Options': 'DENY',
+        },
+      },
+    },
   },
   compatibilityDate: '2026-12-17',
   devtools: { enabled: false },
