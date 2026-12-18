@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { MOVIE_LISTS } from '../../server/data/movie-lists'
-import { MOVIE_LEVELS } from '../../shared/types/movie-level'
+import { MAX_EXCLUDED_MOVIES, MOVIE_LEVELS } from '../../shared/types/movie-level'
 
 describe('movie lists', () => {
   it.each(MOVIE_LEVELS)('has enough valid movies in the %s list', (level) => {
@@ -9,7 +9,7 @@ describe('movie lists', () => {
       !Number.isInteger(id) || id <= 0 || title.trim() === '' || !Number.isInteger(year) || year < 1890)
 
     expect(invalid).toEqual([])
-    expect(movies.length).toBeGreaterThanOrEqual(300)
+    expect(movies.length).toBeGreaterThan(MAX_EXCLUDED_MOVIES)
   })
 
   it('puts each movie in a single level', () => {
