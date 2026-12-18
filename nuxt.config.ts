@@ -27,9 +27,12 @@ export default defineNuxtConfig({
     tmdbAccessToken: '',
   },
   css: ['~/assets/css/main.css'],
+  typescript: {
+    tsConfig: { include: ['../tests/app/**/*'] },
+  },
   nitro: {
     typescript: {
-      tsConfig: { include: ['../tests/**/*'] },
+      tsConfig: { include: ['../tests/server/**/*', '../tests/shared/**/*'] },
     },
   },
   vite: {
