@@ -1,5 +1,6 @@
-import type { Game, GameSettings } from '#shared/game/game'
+import type { Game, GameSettings, RoundResult } from '#shared/game/game'
 import type { Movie } from '#shared/types/movie'
+import { MOVIE_LEVELS } from '#shared/types/movie-level'
 
 const STORAGE_KEY = 'movieguessr:game'
 const VERSION = 1
@@ -15,7 +16,9 @@ export interface Round {
   elapsedMs: number | null
 }
 
-export type GameStep = 'turn' | 'movie' | 'playing' | 'finder' | 'result'
+const GAME_STEPS = ['turn', 'movie', 'playing', 'finder', 'result'] as const
+
+export type GameStep = typeof GAME_STEPS[number]
 
 export interface SavedState {
   /** Settings of the last game, to prepare the next one. */
@@ -40,13 +43,63 @@ export function serializeState(state: SavedState, now = Date.now()): string {
   return JSON.stringify({ version: VERSION, savedAt: now, state })
 }
 
+type Unknown<T> = { [Key in keyof T]?: unknown }
+
+/** Reads any value as an object whose properties still have to be checked. */
+const fields = <T>(value: unknown): Unknown<T> => typeof value === 'object' && value !== null ? value : {}
+
+const isNumber = (value: unknown): value is number => typeof value === 'number'
+const isPositiveInteger = (value: unknown): value is number => Number.isInteger(value) && Number(value) > 0
+const isListOf = <T>(value: unknown, isItem: (item: unknown) => item is T): value is T[] =>
+  Array.isArray(value) && value.every(isItem)
+const isText = (value: unknown): value is string => typeof value === 'string'
+
+function isSettings(value: unknown): value is GameSettings {
+  const { mode, names, level, durationSeconds, turnsEach } = fields<GameSettings>(value)
+  return (mode === 'teams' || mode === 'players')
+    && isListOf(names, isText) && names.length > 1
+    && MOVIE_LEVELS.some(known => known === level)
+    && isPositiveInteger(durationSeconds)
+    && isPositiveInteger(turnsEach)
+}
+
+function isGame(value: unknown): value is Game {
+  const { settings, results } = fields<Game>(value)
+  if (!isSettings(settings)) return false
+
+  const isParticipant = (index: unknown) => isNumber(index) && index in settings.names
+  return isListOf(results, (result): result is RoundResult => {
+    const { participant, found, finder, elapsedMs } = fields<RoundResult>(result)
+    return isParticipant(participant) && typeof found === 'boolean'
+      && (finder === null || isParticipant(finder)) && isNumber(elapsedMs)
+  })
+}
+
+function isRound(value: unknown): value is Round {
+  const { movie, isMovieChanged, startedAt, elapsedMs } = fields<Round>(value)
+  const { id, title, posterUrl, directors, cast } = fields<Movie>(movie)
+  return isNumber(id) && isText(title) && isText(posterUrl) && isListOf(directors, isText) && isListOf(cast, isText)
+    && typeof isMovieChanged === 'boolean'
+    && (startedAt === null || isNumber(startedAt))
+    && (elapsedMs === null || isNumber(elapsedMs))
+}
+
+function isSavedState(value: unknown): value is SavedState {
+  const { lastSettings, game, step, round, playedMovieIds } = fields<SavedState>(value)
+  return (lastSettings === null || isSettings(lastSettings))
+    && (game === null || isGame(game))
+    && GAME_STEPS.some(known => known === step)
+    && (round === null || isRound(round))
+    && isListOf(playedMovieIds, isNumber)
+}
+
 /** Returns an empty state when the text is missing, damaged, too old, or from another version. */
 export function parseState(text: string | null, now = Date.now()): SavedState {
   if (!text) return emptyState()
   try {
     const saved = JSON.parse(text)
     const isUsable = saved?.version === VERSION && now - saved.savedAt < MAX_AGE_MS
-    return isUsable ? { ...emptyState(), ...saved.state } : emptyState()
+    return isUsable && isSavedState(saved.state) ? saved.state : emptyState()
   }
   catch {
     return emptyState()
