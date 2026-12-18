@@ -1,19 +1,33 @@
 <script setup lang="ts">
-const hasSavedGame = ref(false)
+const GAME_LABELS: Record<GameStatus, string> = {
+  none: 'Nouvelle partie',
+  running: 'Reprendre la partie',
+  finished: 'Voir le classement',
+}
+const gameStatus = ref<GameStatus>('none')
 
 onMounted(() => {
-  hasSavedGame.value = readSavedState().game !== null
+  gameStatus.value = getGameStatus(readSavedState())
 })
+
+// Only exists in the browser, once the service worker is registered.
+const { $pwa } = useNuxtApp()
 </script>
 
 <template>
   <div class="mx-auto flex w-full max-w-md flex-1 flex-col justify-center gap-8 py-6">
+    <div v-if="$pwa?.needRefresh" role="status" class="flex flex-col gap-3 text-center">
+      <p>Une nouvelle version est disponible.</p>
+      <button type="button" class="button-secondary" @click="$pwa.updateServiceWorker(true)">
+        Mettre à jour
+      </button>
+    </div>
     <h2 class="text-center font-display text-4xl text-balance">
       Faites deviner des films à vos amis
     </h2>
     <div class="flex flex-col gap-3">
       <NuxtLink to="/game" class="button-primary">
-        {{ hasSavedGame ? 'Reprendre la partie' : 'Nouvelle partie' }}
+        {{ GAME_LABELS[gameStatus] }}
       </NuxtLink>
       <p class="text-center text-rose">
         En équipes ou chacun pour soi, avec chrono et scores.
