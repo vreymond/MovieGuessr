@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-18
+
 ### Fixed
 
 - Vibration works again after a page reload during a round, and the sound comes back at the next tap.
