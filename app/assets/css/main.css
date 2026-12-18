@@ -2,6 +2,11 @@
 @import "@fontsource/anton/latin.css";
 @import "@fontsource/anton/latin-ext.css";
 
+/* Phone held sideways. */
+@custom-variant short (@media (max-height: 30rem));
+/* Enough room to put the poster next to the text. */
+@custom-variant wide (@media (min-width: 48rem) or (max-height: 30rem));
+
 @theme {
   --font-display: "Anton", "Arial Narrow", sans-serif;
 
@@ -48,4 +53,27 @@
 
 @utility button-secondary {
   @apply cursor-pointer rounded-sm border-2 border-rose px-6 py-3 text-center font-bold text-cream transition-colors hover:border-cream hover:bg-velvet-light;
+}
+
+/* As large as possible while the title, the poster, the timer, and the buttons fit on the screen together. */
+@utility round-poster {
+  width: clamp(11rem, (100dvh - 20.5rem) * 2 / 3, 100%);
+
+  @variant wide {
+    width: clamp(11rem, (100dvh - 15.5rem) * 2 / 3, 50vw);
+  }
+
+  @variant short {
+    width: clamp(8rem, (100dvh - 8rem) * 2 / 3, 45vw);
+  }
+}
+
+/* Same idea for quick play, between the site header and the button. */
+@utility quick-poster {
+  width: 100%;
+  max-width: max(12rem, (100dvh - 15.5rem) * 2 / 3);
+
+  @variant md {
+    max-width: max(12rem, (100dvh - 17rem) * 2 / 3);
+  }
 }

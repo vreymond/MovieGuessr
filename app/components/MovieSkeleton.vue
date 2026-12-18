@@ -1,9 +1,9 @@
 <template>
   <div
-    class="grid gap-6 motion-safe:animate-pulse md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:gap-10"
+    class="grid gap-6 motion-safe:animate-pulse md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] md:gap-10 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]"
     aria-hidden="true"
   >
-    <div class="mx-auto aspect-2/3 w-full max-w-64 rounded-sm bg-velvet-light md:max-w-none" />
+    <div class="quick-poster mx-auto aspect-2/3 rounded-sm bg-velvet-light" />
     <div class="space-y-4">
       <div class="h-12 w-4/5 rounded-sm bg-velvet-light" />
       <div class="h-6 w-1/2 rounded-sm bg-velvet-light" />

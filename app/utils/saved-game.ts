@@ -132,3 +132,8 @@ export function getGameStatus({ game, step }: SavedState): GameStatus {
   if (!game) return 'none'
   return step !== 'result' && getNextTurn(game).phase === 'finished' ? 'finished' : 'running'
 }
+
+/** Forgets the saved game, but keeps its settings and the movies already played. */
+export function clearSavedGame() {
+  writeSavedState({ ...readSavedState(), game: null, step: 'turn', round: null })
+}

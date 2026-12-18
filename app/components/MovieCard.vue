@@ -14,15 +14,15 @@ const credits = computed(() => [
 </script>
 
 <template>
-  <article class="grid gap-6 md:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] md:gap-10">
+  <article class="grid gap-6 md:grid-cols-[minmax(0,24rem)_minmax(0,1fr)] md:gap-10 lg:grid-cols-[minmax(0,28rem)_minmax(0,1fr)]">
     <img
       :key="movie.id"
       :src="movie.posterUrl"
       :alt="`Affiche du film ${movie.title}`"
-      width="500"
-      height="750"
+      width="780"
+      height="1170"
       fetchpriority="high"
-      class="mx-auto aspect-2/3 w-full max-w-64 rounded-sm bg-velvet-deep object-cover shadow-2xl shadow-black/50 md:max-w-none"
+      class="quick-poster mx-auto aspect-2/3 rounded-sm bg-velvet-deep object-cover shadow-2xl shadow-black/50"
     >
     <div class="min-w-0">
       <h2 class="font-display text-4xl leading-tight text-balance wrap-break-word lg:text-5xl">

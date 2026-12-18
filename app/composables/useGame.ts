@@ -24,6 +24,8 @@ export function useGame() {
     state.game = null
     state.round = null
     movieError.value = ''
+    // A movie may still be loading: the next game must not wait for it.
+    isMovieLoading.value = false
   }
 
   /** Shows the movie of the turn, or replaces it once. */
@@ -46,12 +48,13 @@ export function useGame() {
       state.step = 'movie'
     }
     catch {
+      if (state.game !== game) return
       movieError.value = navigator.onLine
         ? 'Impossible de charger un film. Réessayez dans quelques instants.'
         : 'Vous êtes hors connexion. Réessayez une fois reconnecté.'
     }
     finally {
-      isMovieLoading.value = false
+      if (state.game === game) isMovieLoading.value = false
     }
   }
 
