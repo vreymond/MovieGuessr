@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Security
+
+- `GET /api/movies/random` accepts 60 requests per minute from the same address, and rejects an invalid `exclude` list.
+
 ## [0.2.1] - 2026-12-18
 
 ### Fixed
