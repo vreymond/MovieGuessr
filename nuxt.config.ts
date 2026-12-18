@@ -39,7 +39,8 @@ export default defineNuxtConfig({
     plugins: [tailwindcss()],
   },
   pwa: {
-    registerType: 'autoUpdate',
+    // The home page offers the update: reloading by itself would interrupt a round.
+    registerType: 'prompt',
     manifest: {
       id: '/',
       name: 'MovieGuessr',
