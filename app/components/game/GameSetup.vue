@@ -2,10 +2,12 @@
 import { countRegularRounds, type GameMode, type GameSettings } from '#shared/game/game'
 import { MOVIE_LEVELS, type MovieLevel } from '#shared/types/movie-level'
 
+/** Settings of a new game. Names and choices of the last game come back by themselves. */
 const { initial } = defineProps<{ initial: GameSettings | null }>()
 const emit = defineEmits<{ start: [settings: GameSettings] }>()
 
 const mode = ref<GameMode>(initial?.mode ?? 'teams')
+/** Each mode keeps its own names, so that switching back and forth loses nothing. */
 const namesByMode = reactive<Record<GameMode, string[]>>({
   teams: ['Équipe 1', 'Équipe 2'],
   players: ['', '', ''],
@@ -109,9 +111,9 @@ watch(mode, () => {
       <p class="mb-4 text-center text-rose">
         {{ roundCount }} manches, {{ maxMinutes }} min environ au maximum.
       </p>
-      <p v-if="error" role="alert" class="mb-3 font-bold text-bulb">
+      <ErrorMessage v-if="error" class="mb-3">
         {{ error }}
-      </p>
+      </ErrorMessage>
       <button type="submit" class="button-primary w-full">
         Commencer
       </button>

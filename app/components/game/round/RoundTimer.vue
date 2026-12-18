@@ -3,15 +3,18 @@ const { startedAt, durationMs } = defineProps<{ startedAt: number, durationMs: n
 const emit = defineEmits<{ end: [] }>()
 
 const LAST_SECONDS = 10
+const COUNTED_SECONDS = 5
 
 const remainingMs = useCountdown(startedAt, durationMs)
 const remainingSeconds = computed(() => Math.ceil(remainingMs.value / 1000))
 const isEnding = computed(() => remainingSeconds.value <= LAST_SECONDS)
 
 useWakeLock()
+
+// One signal when the last seconds begin, then one per second, and a longer one at the end.
 watch(remainingSeconds, (seconds) => {
   if (seconds === 0) signal(800, 440)
-  else if (seconds === LAST_SECONDS || seconds <= 5) signal(150)
+  else if (seconds === LAST_SECONDS || seconds <= COUNTED_SECONDS) signal(150)
 })
 
 // A reload during the round disables the sound until the next user action, wherever it is on the page.

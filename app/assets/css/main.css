@@ -55,6 +55,11 @@
   @apply cursor-pointer rounded-sm border-2 border-rose px-6 py-3 text-center font-bold text-cream transition-colors hover:border-cream hover:bg-velvet-light;
 }
 
+/* Secondary action that must not compete with the buttons. */
+@utility button-link {
+  @apply cursor-pointer py-3 text-rose underline hover:text-cream;
+}
+
 /* As large as possible while the title, the poster, the timer, and the buttons fit on the screen together. */
 @utility round-poster {
   width: clamp(11rem, (100dvh - 20.5rem) * 2 / 3, 100%);
