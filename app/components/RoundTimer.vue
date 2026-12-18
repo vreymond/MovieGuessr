@@ -14,6 +14,16 @@ watch(remainingSeconds, (seconds) => {
   else if (seconds === LAST_SECONDS || seconds <= 5) signal(150)
 })
 
+// A reload during the round disables the sound until the next user action, wherever it is on the page.
+onMounted(() => {
+  document.addEventListener('pointerup', enableSignals)
+  document.addEventListener('keydown', enableSignals)
+})
+onBeforeUnmount(() => {
+  document.removeEventListener('pointerup', enableSignals)
+  document.removeEventListener('keydown', enableSignals)
+})
+
 // Also ends the round at once when the time ran out while the page was closed.
 onMounted(() => {
   watch(remainingMs, remaining => remaining === 0 && emit('end'), { immediate: true })
