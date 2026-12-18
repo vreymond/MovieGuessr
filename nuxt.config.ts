@@ -32,16 +32,20 @@ export default defineNuxtConfig({
     tmdbAccessToken: '',
   },
   css: ['~/assets/css/main.css'],
+  typescript: {
+    tsConfig: { include: ['../tests/app/**/*'] },
+  },
   nitro: {
     typescript: {
-      tsConfig: { include: ['../tests/**/*'] },
+      tsConfig: { include: ['../tests/server/**/*', '../tests/shared/**/*'] },
     },
   },
   vite: {
     plugins: [tailwindcss()],
   },
   pwa: {
-    registerType: 'autoUpdate',
+    // The home page offers the update: reloading by itself would interrupt a round.
+    registerType: 'prompt',
     manifest: {
       id: '/',
       name: 'MovieGuessr',
