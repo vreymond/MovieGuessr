@@ -10,6 +10,14 @@ onMounted(() => {
   gameStatus.value = getGameStatus(readSavedState())
 })
 
+function startNewGame() {
+  const isConfirmed = gameStatus.value !== 'running'
+    || window.confirm('Commencer une nouvelle partie ? Les scores de la partie en cours seront perdus.')
+  if (!isConfirmed) return
+  clearSavedGame()
+  return navigateTo('/game')
+}
+
 // Only exists in the browser, once the service worker is registered.
 const { $pwa } = useNuxtApp()
 </script>
@@ -29,6 +37,9 @@ const { $pwa } = useNuxtApp()
       <NuxtLink to="/game" class="button-primary">
         {{ GAME_LABELS[gameStatus] }}
       </NuxtLink>
+      <button v-if="gameStatus !== 'none'" type="button" class="button-secondary" @click="startNewGame">
+        Nouvelle partie
+      </button>
       <p class="text-center text-rose">
         En équipes ou chacun pour soi, avec chrono et scores.
       </p>

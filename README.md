@@ -50,7 +50,7 @@ npm test
 
 A movie found at once is worth 100, 200, 300, or 400 points, depending on the level. The value drops to half at the end of the time. A movie not found is worth nothing.
 
-The game is saved in the browser and deleted after 30 days without playing.
+The game is saved in the browser and deleted after 30 days without playing. Players can leave it at any time, or start a new one from the home page.
 
 ## Configuration
 
