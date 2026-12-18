@@ -18,36 +18,44 @@ function catalog(...pages: number[][]) {
 const sequence = (...values: number[]) => () => values.shift() ?? 0
 
 describe('getRandomMovie', () => {
+  const pageCount = (count: number) => async () => count
+
   it('can pick any movie from any page', async () => {
     const tmdb = catalog([1, 2], [3, 4], [5, 6])
     const ids = []
     for (const page of [0, 0.5, 0.999]) {
       for (const position of [0, 0.999]) {
-        ids.push((await getRandomMovie(tmdb, sequence(page, position))).id)
+        ids.push((await getRandomMovie(tmdb, pageCount(3), sequence(page, position))).id)
       }
     }
     expect(ids).toEqual([1, 2, 3, 4, 5, 6])
   })
 
-  it('does not load the first page twice', async () => {
+  it('only needs the picked page and the movie', async () => {
     const tmdb = catalog([1], [2])
-    await getRandomMovie(tmdb, sequence(0, 0))
-    expect(tmdb.discoverMovies).toHaveBeenCalledTimes(1)
+    await getRandomMovie(tmdb, pageCount(2), sequence(0.9, 0))
+    expect(tmdb.discoverMovies.mock.calls).toEqual([[2]])
+    expect(tmdb.getMovie).toHaveBeenCalledTimes(1)
   })
 
   it('falls back to the first page when the picked page has no usable movie', async () => {
-    await expect(getRandomMovie(catalog([1], []), sequence(0.9, 0))).resolves.toMatchObject({ id: 1 })
+    await expect(getRandomMovie(catalog([1], []), pageCount(2), sequence(0.9, 0))).resolves.toMatchObject({ id: 1 })
+  })
+
+  it('falls back to the first page when the number of pages is out of date', async () => {
+    await expect(getRandomMovie(catalog([1]), pageCount(5), sequence(0.9, 0))).resolves.toMatchObject({ id: 1 })
   })
 
   it('reports an empty catalog', async () => {
-    await expect(getRandomMovie(catalog([]))).rejects.toMatchObject({ code: 'no-result' })
-    await expect(getRandomMovie(catalog())).rejects.toMatchObject({ code: 'no-result' })
+    await expect(getRandomMovie(catalog([]), pageCount(1))).rejects.toMatchObject({ code: 'no-result' })
+    await expect(getRandomMovie(catalog(), pageCount(0))).rejects.toMatchObject({ code: 'no-result' })
   })
 
   it('lets TMDB errors through', async () => {
     const tmdb = catalog([1])
     tmdb.getMovie.mockRejectedValue(new Error('boom'))
-    await expect(getRandomMovie(tmdb)).rejects.toThrow('boom')
+    await expect(getRandomMovie(tmdb, pageCount(1))).rejects.toThrow('boom')
+    await expect(getRandomMovie(tmdb, async () => Promise.reject(new Error('count')))).rejects.toThrow('count')
   })
 })
 

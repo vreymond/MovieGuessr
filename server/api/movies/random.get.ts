@@ -1,3 +1,4 @@
+import type { H3Event } from 'h3'
 import { MOVIE_LEVELS, type MovieLevel } from '#shared/types/movie-level'
 import { MOVIE_LISTS } from '~~/server/data/movie-lists'
 import { parseMovieIds } from '~~/server/services/movie-ids'
@@ -20,6 +21,12 @@ const isMovieLevel = (value: unknown): value is MovieLevel =>
 /** One movie per second: far more than a game needs, even with several phones behind the same address. */
 const getSecondsToWait = createRateLimiter(60, 60_000)
 
+/** The key is constant: the result is the same for everyone, and the token must not be stored. */
+const loadPageCount = defineCachedFunction(async (event: H3Event) => {
+  const tmdb = createTmdbClient(useRuntimeConfig(event).tmdbAccessToken)
+  return (await tmdb.discoverMovies(1)).totalPages
+}, { name: 'tmdb-page-count', getKey: () => 'all', maxAge: 6 * 60 * 60 })
+
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'no-store')
 
@@ -41,7 +48,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     const tmdb = createTmdbClient(tmdbAccessToken)
-    if (!level) return await getRandomMovie(tmdb)
+    if (!level) return await getRandomMovie(tmdb, () => loadPageCount(event))
     return await getRandomMovieFromList(tmdb, MOVIE_LISTS[level].filter(({ id }) => !excludedIds.has(id)))
   }
   catch (error) {

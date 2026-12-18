@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- Quick play finds a movie faster, with one request less to TMDB.
+
 ### Security
 
 - `GET /api/movies/random` accepts 60 requests per minute from the same address, and rejects an invalid `exclude` list.
