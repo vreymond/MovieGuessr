@@ -3,7 +3,7 @@
 A progressive web app party game where players make others guess a randomly picked movie through mime, quotes, and more.
 
 - **Author:** Valentin Reymond
-- **Version:** 0.2.1
+- **Version:** 0.2.2
 
 The authoritative version number is defined in `package.json`.
 
@@ -77,16 +77,19 @@ An Internet connection is needed to get movies. Without one, the home page and t
 Optional parameters:
 
 - `level`: `easy`, `medium`, `hard`, or `very-hard`. Picks from the list of that level instead. See [docs/movie-levels.md](docs/movie-levels.md).
-- `exclude`: with `level`, comma-separated TMDB ids to skip.
+- `exclude`: with `level`, comma-separated TMDB ids to skip, 300 at most.
 
 | Status | Meaning |
 | --- | --- |
 | 200 | Movie found |
-| 400 | Unknown level |
+| 400 | Unknown level, or invalid `exclude` |
 | 404 | No movie matches the criteria, or every movie of the level is excluded |
+| 429 | More than 60 requests in a minute from the same address. `Retry-After` gives the seconds to wait |
 | 500 | Missing or refused TMDB token |
 | 502 | TMDB unreachable, or unexpected response |
 | 503 | TMDB rate limit reached |
+
+The request limit is counted in the memory of each server instance. On a host that runs several instances, such as Cloudflare Workers, add a rate limiting rule of the host. Behind another reverse proxy, every client shares the address of the proxy, so the limit applies to all of them together.
 
 ## Documentation
 

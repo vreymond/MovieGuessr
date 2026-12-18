@@ -1,6 +1,9 @@
+import type { H3Event } from 'h3'
 import { MOVIE_LEVELS, type MovieLevel } from '#shared/types/movie-level'
 import { MOVIE_LISTS } from '~~/server/data/movie-lists'
+import { parseMovieIds } from '~~/server/services/movie-ids'
 import { getRandomMovie, getRandomMovieFromList } from '~~/server/services/random-movie'
+import { createRateLimiter } from '~~/server/services/rate-limit'
 import { createTmdbClient, TmdbError, type TmdbErrorCode } from '~~/server/services/tmdb'
 
 const STATUS_BY_CODE: Record<TmdbErrorCode, number> = {
@@ -15,23 +18,37 @@ const STATUS_BY_CODE: Record<TmdbErrorCode, number> = {
 const isMovieLevel = (value: unknown): value is MovieLevel =>
   MOVIE_LEVELS.some(level => level === value)
 
-/** Reads a comma-separated list of movie ids. */
-const parseIds = (value: unknown): Set<number> =>
-  new Set(typeof value === 'string' ? value.split(',').map(Number) : [])
+/** One movie per second: far more than a game needs, even with several phones behind the same address. */
+const getSecondsToWait = createRateLimiter(60, 60_000)
+
+/** The key is constant: the result is the same for everyone, and the token must not be stored. */
+const loadPageCount = defineCachedFunction(async (event: H3Event) => {
+  const tmdb = createTmdbClient(useRuntimeConfig(event).tmdbAccessToken)
+  return (await tmdb.discoverMovies(1)).totalPages
+}, { name: 'tmdb-page-count', getKey: () => 'all', maxAge: 6 * 60 * 60 })
 
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'no-store')
+
+  const secondsToWait = getSecondsToWait(getRequestIP(event) ?? 'unknown')
+  if (secondsToWait > 0) {
+    setResponseHeader(event, 'Retry-After', secondsToWait)
+    throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
+  }
+
   const { tmdbAccessToken } = useRuntimeConfig(event)
   const { level, exclude } = getQuery(event)
   if (level !== undefined && !isMovieLevel(level)) {
     throw createError({ statusCode: 400, statusMessage: 'Unknown movie level' })
   }
+  const excludedIds = parseMovieIds(exclude)
+  if (!excludedIds) {
+    throw createError({ statusCode: 400, statusMessage: 'Invalid list of excluded movies' })
+  }
 
   try {
     const tmdb = createTmdbClient(tmdbAccessToken)
-    if (!level) return await getRandomMovie(tmdb)
-
-    const excludedIds = parseIds(exclude)
+    if (!level) return await getRandomMovie(tmdb, () => loadPageCount(event))
     return await getRandomMovieFromList(tmdb, MOVIE_LISTS[level].filter(({ id }) => !excludedIds.has(id)))
   }
   catch (error) {
