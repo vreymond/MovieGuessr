@@ -2,7 +2,7 @@ import { getNextTurn, type GameSettings } from '#shared/game/game'
 
 /** Below the size of the smallest level list, so that a movie is always left. */
 const MAX_PLAYED_MOVIES = 250
-const MOVIE_TIMEOUT_MS = 15_000
+export const MOVIE_TIMEOUT_MS = 15_000
 
 /** Current game, saved in the browser after each change. Client only. */
 export function useGame() {
