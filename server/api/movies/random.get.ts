@@ -1,3 +1,4 @@
+import type { H3Event } from 'h3'
 import { MOVIE_LEVELS, type MovieLevel } from '#shared/types/movie-level'
 import { MOVIE_LISTS } from '~~/server/data/movie-lists'
 import { getRandomMovie, getRandomMovieFromList } from '~~/server/services/random-movie'
@@ -19,6 +20,12 @@ const isMovieLevel = (value: unknown): value is MovieLevel =>
 const parseIds = (value: unknown): Set<number> =>
   new Set(typeof value === 'string' ? value.split(',').map(Number) : [])
 
+/** The key is constant: the result is the same for everyone, and the token must not be stored. */
+const loadPageCount = defineCachedFunction(async (event: H3Event) => {
+  const tmdb = createTmdbClient(useRuntimeConfig(event).tmdbAccessToken)
+  return (await tmdb.discoverMovies(1)).totalPages
+}, { name: 'tmdb-page-count', getKey: () => 'all', maxAge: 6 * 60 * 60 })
+
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'Cache-Control', 'no-store')
   const { tmdbAccessToken } = useRuntimeConfig(event)
@@ -29,7 +36,7 @@ export default defineEventHandler(async (event) => {
 
   try {
     const tmdb = createTmdbClient(tmdbAccessToken)
-    if (!level) return await getRandomMovie(tmdb)
+    if (!level) return await getRandomMovie(tmdb, () => loadPageCount(event))
 
     const excludedIds = parseIds(exclude)
     return await getRandomMovieFromList(tmdb, MOVIE_LISTS[level].filter(({ id }) => !excludedIds.has(id)))

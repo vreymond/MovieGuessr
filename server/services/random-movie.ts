@@ -4,14 +4,21 @@ import { TmdbError, type TmdbClient } from './tmdb'
 
 const MAX_ATTEMPTS = 3
 
-/** Picks a movie from a random page of well-known movies. `random` returns a number in [0, 1). */
-export async function getRandomMovie(tmdb: TmdbClient, random: () => number = Math.random): Promise<Movie> {
-  // The first page tells how many pages exist.
-  const firstPage = await tmdb.discoverMovies(1)
-  const pageNumber = 1 + Math.floor(random() * firstPage.totalPages)
-  const page = pageNumber > 1 ? await tmdb.discoverMovies(pageNumber) : firstPage
+/**
+ * Picks a movie from a random page of well-known movies. `random` returns a number in [0, 1).
+ * `loadPageCount` may return a cached value, since the number of pages hardly changes.
+ */
+export async function getRandomMovie(
+  tmdb: TmdbClient,
+  loadPageCount: () => Promise<number>,
+  random: () => number = Math.random,
+): Promise<Movie> {
+  const pageNumber = 1 + Math.floor(await loadPageCount() * random())
+  let { candidates } = await tmdb.discoverMovies(pageNumber)
+  if (candidates.length === 0 && pageNumber > 1) {
+    candidates = (await tmdb.discoverMovies(1)).candidates
+  }
 
-  const candidates = page.candidates.length > 0 ? page.candidates : firstPage.candidates
   const candidate = candidates[Math.floor(random() * candidates.length)]
   if (!candidate) {
     throw new TmdbError('no-result', 'No movie matches the criteria')
