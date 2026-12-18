@@ -17,6 +17,7 @@ const {
 
 const lastResult = computed(() => state.game?.results.at(-1))
 const isCorrecting = ref(false)
+const isMovieShown = computed(() => state.round !== null && ['movie', 'playing'].includes(state.step))
 
 function applyCorrection(found: boolean, finder: number | null) {
   correctResult(found, finder)
@@ -40,12 +41,12 @@ watch([() => state.game, () => state.step, isCorrecting], async () => {
 
 <template>
   <GameSetup v-if="!state.game" :initial="state.lastSettings" @start="start" />
-  <div v-else ref="screen" tabindex="-1" class="mx-auto flex w-full max-w-md flex-1 flex-col outline-none">
+  <div v-else ref="screen" tabindex="-1" class="mx-auto flex w-full flex-1 flex-col outline-none" :class="isMovieShown ? 'max-w-5xl' : 'max-w-md'">
     <!-- At the top, away from the buttons used during a round. -->
     <button
       v-if="state.step === 'result' || nextTurn?.phase !== 'finished'"
       type="button"
-      class="-mt-3 mb-3 cursor-pointer self-end py-3 text-rose underline hover:text-cream"
+      class="-mt-3 mb-3 relative cursor-pointer self-end py-3 text-rose underline hover:text-cream"
       @click="confirmQuit"
     >
       Quitter la partie
@@ -81,8 +82,8 @@ watch([() => state.game, () => state.step, isCorrecting], async () => {
       </template>
     </div>
 
-    <template v-else-if="state.round && state.step !== 'turn'">
-      <RoundMovie :movie="state.round.movie" class="flex-1" />
+    <template v-else-if="isMovieShown && state.round">
+      <RoundMovie :movie="state.round.movie" class="flex-1 wide:-mt-12" />
       <RoundActions v-if="state.step === 'playing' && state.round.startedAt">
         <RoundTimer
           :started-at="state.round.startedAt"
