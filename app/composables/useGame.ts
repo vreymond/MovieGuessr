@@ -9,7 +9,7 @@ import { MAX_EXCLUDED_MOVIES } from '#shared/types/movie-level'
  *
  *     turn ── drawMovie ──> movie ── startTimer ──> playing ── stopTimer ──> result ── endTurn ──> turn
  *
- * In players mode, when the movie is found, `finder` comes between `playing` and `result`:
+ * In players mode, when the movie is found outside a tie-break, `finder` comes between `playing` and `result`:
  * `chooseFinder` goes on to the result, `resumeTimer` goes back to the timer.
  *
  * Each function does nothing when it does not apply to the current step,

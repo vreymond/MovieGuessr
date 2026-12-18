@@ -33,10 +33,10 @@ npm run preview
 ## Checks
 
 ```sh
-npm run lint
-npm run typecheck
-npm test
+npm run check
 ```
+
+It runs `npm run lint`, `npm run typecheck`, and `npm test`, which also work separately.
 
 ## Playing
 
@@ -50,7 +50,7 @@ npm test
 
 A movie found at once is worth 100, 200, 300, or 400 points, depending on the level. The value drops to half at the end of the time. A movie not found is worth nothing.
 
-The game is saved in the browser and deleted after 30 days without playing. Players can leave it at any time, or start a new one from the home page.
+The game is saved in the browser. After 30 days without playing, it can no longer be resumed, and it is deleted the next time the application opens. Players can leave it at any time, or start a new one from the home page.
 
 ## Configuration
 
@@ -77,7 +77,7 @@ An Internet connection is needed to get movies. Without one, the home page and t
 Optional parameters:
 
 - `level`: `easy`, `medium`, `hard`, or `very-hard`. Picks from the list of that level instead. See [docs/movie-levels.md](docs/movie-levels.md).
-- `exclude`: with `level`, comma-separated TMDB ids to skip, 300 at most.
+- `exclude`: with `level`, comma-separated TMDB ids to skip, 250 at most.
 
 | Status | Meaning |
 | --- | --- |
@@ -93,7 +93,7 @@ The request limit is counted in the memory of each server instance. On a host th
 
 ## Documentation
 
-Project documentation is maintained in the `docs/` directory. Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md).
+Start with [docs/architecture.md](docs/architecture.md) to find your way in the code. Movie lists are explained in [docs/movie-levels.md](docs/movie-levels.md). Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## Contributing
 
