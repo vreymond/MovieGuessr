@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - Architecture guide for contributors, and `npm run check` to run every check at once.
+- Individual games can be played by two players. Only the person who mimes scores, otherwise both would always be equal.
 
 ### Changed
 

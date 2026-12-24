@@ -1,4 +1,4 @@
-import { getNextTurn, type GameSettings } from '#shared/game/game'
+import { getNextTurn, isFinderScoring, type GameSettings } from '#shared/game/game'
 import { getElapsedMs } from '#shared/game/timer'
 import { MAX_EXCLUDED_MOVIES } from '#shared/types/movie-level'
 
@@ -9,7 +9,7 @@ import { MAX_EXCLUDED_MOVIES } from '#shared/types/movie-level'
  *
  *     turn ── drawMovie ──> movie ── startTimer ──> playing ── stopTimer ──> result ── endTurn ──> turn
  *
- * In players mode, when the movie is found outside a tie-break, `finder` comes between `playing` and `result`:
+ * With three players or more, when the movie is found outside a tie-break, `finder` comes between `playing` and `result`:
  * `chooseFinder` goes on to the result, `resumeTimer` goes back to the timer.
  *
  * Each function does nothing when it does not apply to the current step,
@@ -103,7 +103,7 @@ export function useGame() {
     const elapsedMs = getElapsedMs(round.startedAt, durationMs)
 
     // Finding a movie earns nothing during a tie-break, so there is no need to ask who did.
-    if (found && game.settings.mode === 'players' && nextTurn.value?.phase === 'regular') {
+    if (found && isFinderScoring(game.settings) && nextTurn.value?.phase === 'regular') {
       round.elapsedMs = elapsedMs
       state.step = 'finder'
       return

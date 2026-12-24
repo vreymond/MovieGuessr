@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { computed, effectScope, nextTick, onScopeDispose, reactive, ref, watch, type EffectScope } from 'vue'
-import type { GameSettings } from '../../shared/game/game'
+import { getScores, type GameSettings } from '../../shared/game/game'
 import { useCountdown } from '../../app/composables/useCountdown'
 import { useGame } from '../../app/composables/useGame'
 import { NO_GAME } from '../../app/utils/game-state'
@@ -92,6 +92,14 @@ describe('round', () => {
     game.chooseFinder(2)
     expect(game.state.step).toBe('result')
     expect(game.state.game?.results).toEqual([{ participant: 0, found: true, finder: 2, elapsedMs: 5_000 }])
+  })
+
+  it('does not ask who found the movie with two players, and only the one who mimes scores', async () => {
+    const game = await openRound({ ...players, names: ['A', 'B'] })
+    game.stopTimer(true)
+    expect(game.state.step).toBe('result')
+    expect(game.state.game?.results).toEqual([{ participant: 0, found: true, finder: null, elapsedMs: 0 }])
+    expect(getScores(game.state.game!)).toEqual([100, 0])
   })
 
   it('returns to the timer, which never stopped, when nobody found after all', async () => {
