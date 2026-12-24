@@ -19,8 +19,8 @@ export const GAME_MODES: Record<GameMode, ModeOptions> = {
   },
   players: {
     label: 'Chacun pour soi',
-    description: 'La personne qui mime et celle qui trouve marquent les mêmes points.',
-    minNames: 3,
+    description: 'La personne qui mime et celle qui trouve marquent les mêmes points. À deux, seule celle qui mime marque.',
+    minNames: 2,
     maxNames: 12,
     nameLabel: 'Joueur',
   },

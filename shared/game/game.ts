@@ -16,7 +16,7 @@ export interface RoundResult {
   /** Team or player who mimed. */
   participant: number
   found: boolean
-  /** Player who found the movie, in players mode only. */
+  /** Player who found the movie, only when that player scores too. */
   finder: number | null
   elapsedMs: number
 }
@@ -29,11 +29,17 @@ export interface Game {
 
 export const countRegularRounds = ({ names, turnsEach }: GameSettings): number => names.length * turnsEach
 
+/**
+ * Whether the player who finds the movie scores as much as the one who mimes.
+ * Not with two players: both would score at every round, and always be equal.
+ */
+export const isFinderScoring = ({ mode, names }: GameSettings): boolean => mode === 'players' && names.length > 2
+
 export function getRoundPoints({ level, durationSeconds }: GameSettings, { found, elapsedMs }: RoundResult): number {
   return found ? computePoints(level, elapsedMs, durationSeconds * 1000) : 0
 }
 
-/** Score of each participant. In players mode, the finder earns the same points as the player who mimed. */
+/** Score of each participant. The finder, when recorded, earns the same points as the player who mimed. */
 export function getScores({ settings, results }: Game): number[] {
   const scores = settings.names.map(() => 0)
   for (const result of results.slice(0, countRegularRounds(settings))) {

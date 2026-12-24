@@ -32,7 +32,7 @@ The browser never calls the TMDB API: the token stays on the server. Only the po
 | --- | --- |
 | `turn` | `TurnScreen`, or `RankingScreen` once the game is over |
 | `movie`, `playing` | `MovieScreen` |
-| `finder` | `FinderScreen`, in players mode, except during a tie-break |
+| `finder` | `FinderScreen`, with three players or more in players mode, except during a tie-break |
 | `result` | `ResultScreen` |
 
 | File in `app/utils/` | Role |

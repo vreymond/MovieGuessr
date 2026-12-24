@@ -10,7 +10,7 @@ const mode = ref<GameMode>(initial?.mode ?? 'teams')
 /** Each mode keeps its own names, so that switching back and forth loses nothing. */
 const namesByMode = reactive<Record<GameMode, string[]>>({
   teams: ['Équipe 1', 'Équipe 2'],
-  players: ['', '', ''],
+  players: ['', ''],
 })
 if (initial) namesByMode[initial.mode] = [...initial.names]
 const level = ref<MovieLevel>(initial?.level ?? 'easy')

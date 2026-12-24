@@ -46,7 +46,7 @@ It runs `npm run lint`, `npm run typecheck`, and `npm test`, which also work sep
 | Mode | Participants | Who scores |
 | --- | --- | --- |
 | Teams | 2 to 6 teams | The team of the person who mimes |
-| Individual players | 3 to 12 players | The person who mimes and the one who finds, equally |
+| Individual players | 2 to 12 players | The person who mimes and the one who finds, equally. With 2 players, only the person who mimes |
 
 A movie found at once is worth 100, 200, 300, or 400 points, depending on the level. The value drops to half at the end of the time. A movie not found is worth nothing.
 

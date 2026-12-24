@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { countRegularRounds, type Game, type RoundResult } from '#shared/game/game'
+import { countRegularRounds, isFinderScoring, type Game, type RoundResult } from '#shared/game/game'
 
 const { game, result } = defineProps<{ game: Game, result: RoundResult }>()
 const emit = defineEmits<{ correct: [found: boolean, finder: number | null] }>()
 
 const needsFinder = computed(() =>
-  game.settings.mode === 'players' && game.results.length <= countRegularRounds(game.settings))
+  isFinderScoring(game.settings) && game.results.length <= countRegularRounds(game.settings))
 </script>
 
 <template>

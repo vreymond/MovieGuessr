@@ -5,6 +5,7 @@ import {
   getRanking,
   getRegularTurn,
   getScores,
+  isFinderScoring,
   type Game,
   type GameMode,
   type RoundResult,
@@ -35,6 +36,12 @@ describe('turns', () => {
 describe('scores', () => {
   it('gives the points to the team that mimes', () => {
     expect(getScores(createGame('teams', ['A', 'B'], [found(0), missed(1), found(0, 45_000)]))).toEqual([175, 0])
+  })
+
+  it('gives the points only to the player who mimes with two players', () => {
+    expect(isFinderScoring(createGame('players', ['A', 'B']).settings)).toBe(false)
+    expect(isFinderScoring(createGame('players', ['A', 'B', 'C']).settings)).toBe(true)
+    expect(isFinderScoring(createGame('teams', ['A', 'B', 'C']).settings)).toBe(false)
   })
 
   it('gives the same points to the player who mimes and the one who finds', () => {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Players mode only: asks who found the movie, since that player scores too. */
+/** With three players or more: asks who found the movie, since that player scores too. */
 defineProps<{ names: string[], mimer: number }>()
 const emit = defineEmits<{ choose: [finder: number], resume: [] }>()
 </script>
