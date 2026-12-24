@@ -2,20 +2,23 @@ import tailwindcss from '@tailwindcss/vite'
 
 const description = 'Un film au hasard à faire deviner à vos amis, par le mime ou autrement.'
 
+/** A page that loads anything from another site needs a change here. */
 const contentSecurityPolicy = [
-  'default-src \'self\'',
+  `default-src 'self'`,
   // Nuxt writes its configuration in inline scripts, and prerendered pages cannot carry a nonce.
-  'script-src \'self\' \'unsafe-inline\'',
-  'style-src \'self\' \'unsafe-inline\'',
-  'img-src \'self\' data: https://image.tmdb.org',
-  'object-src \'none\'',
-  'base-uri \'none\'',
-  'form-action \'self\'',
-  'frame-ancestors \'none\'',
+  `script-src 'self' 'unsafe-inline'`,
+  `style-src 'self' 'unsafe-inline'`,
+  `img-src 'self' data: https://image.tmdb.org`,
+  `object-src 'none'`,
+  `base-uri 'none'`,
+  `form-action 'self'`,
+  `frame-ancestors 'none'`,
 ].join('; ')
 
 export default defineNuxtConfig({
   modules: ['@nuxt/eslint', '@vite-pwa/nuxt'],
+  // Folders only sort the components: <RoundTimer> keeps its name wherever its file is.
+  components: [{ path: '~/components', pathPrefix: false }],
   // Same content for everyone: built once, so that the service worker can serve them offline.
   routeRules: {
     '/': { prerender: true },
@@ -57,6 +60,7 @@ export default defineNuxtConfig({
     tmdbAccessToken: '',
   },
   css: ['~/assets/css/main.css'],
+  // Each group of tests is checked with the types of the code it covers.
   typescript: {
     tsConfig: { include: ['../tests/app/**/*'] },
   },

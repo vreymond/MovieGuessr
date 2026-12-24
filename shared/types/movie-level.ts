@@ -3,10 +3,8 @@ export const MOVIE_LEVELS = ['easy', 'medium', 'hard', 'very-hard'] as const
 
 export type MovieLevel = typeof MOVIE_LEVELS[number]
 
-/** Entry of a level list. The title and year only help to read and edit the list. */
-export interface MovieListEntry {
-  /** TMDB movie id. */
-  id: number
-  title: string
-  year: number
-}
+/**
+ * Movies already played that the browser sends, and that the API accepts to skip.
+ * Below the size of the smallest level list, so that a movie is always left.
+ */
+export const MAX_EXCLUDED_MOVIES = 250

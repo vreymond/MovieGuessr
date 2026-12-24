@@ -6,6 +6,19 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- Architecture guide for contributors, and `npm run check` to run every check at once.
+
+### Changed
+
+- `GET /api/movies/random` accepts 250 excluded movies instead of 300, the same limit as the application.
+
+### Fixed
+
+- A saved game that is too old or damaged is deleted from the browser, instead of only being ignored.
+- The timer starts on devices without audio support.
+
 ## [0.2.3] - 2026-12-18
 
 ### Added

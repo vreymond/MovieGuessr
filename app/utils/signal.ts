@@ -1,7 +1,10 @@
+/** Created by the first user action, and lost when the page reloads. */
 let audio: AudioContext | undefined
 
 /** Browsers only allow sounds after a user action: call this from a click, a tap, or a key press. */
 export function enableSignals() {
+  // The sound is optional: a device without it must still be able to play.
+  if (!('AudioContext' in globalThis)) return
   audio ??= new AudioContext()
   void audio.resume()
 }

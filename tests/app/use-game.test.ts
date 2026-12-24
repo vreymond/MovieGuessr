@@ -3,6 +3,8 @@ import { computed, effectScope, nextTick, onScopeDispose, reactive, ref, watch, 
 import type { GameSettings } from '../../shared/game/game'
 import { useCountdown } from '../../app/composables/useCountdown'
 import { useGame } from '../../app/composables/useGame'
+import { NO_GAME } from '../../app/utils/game-state'
+import { MOVIE_TIMEOUT_MS } from '../../app/utils/movie-request'
 import { readSavedState, writeSavedState } from '../../app/utils/saved-game'
 
 const DURATION = 60_000
@@ -40,7 +42,7 @@ beforeEach(() => {
   vi.stubGlobal('document', new EventTarget())
 
   // Nuxt imports these by itself in the application.
-  const autoImports = { computed, onScopeDispose, reactive, ref, watch, readSavedState, writeSavedState, enableSignals }
+  const autoImports = { computed, onScopeDispose, reactive, ref, watch, NO_GAME, MOVIE_TIMEOUT_MS, readSavedState, writeSavedState, enableSignals }
   for (const [name, value] of Object.entries(autoImports)) vi.stubGlobal(name, value)
 
   let id = 0
